@@ -10,6 +10,12 @@ services:
       - "${MYSQL_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
 
   # Servicio de API: concentra la logica MVC del backend y expone las rutas /api.
   backend:
@@ -21,6 +27,9 @@ services:
     environment:
       APP_URL: ${APP_URL:-http://localhost:5001}
       SECRET_KEY: ${SECRET_KEY}
+      ENABLE_DEMO_USERS: ${ENABLE_DEMO_USERS:-false}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-Admin123!}
+      DEMO_CLIENTE_PASSWORD: ${DEMO_CLIENTE_PASSWORD:-Cliente123!}
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       DB_HOST: mysql
@@ -37,7 +46,8 @@ services:
     ports:
       - "${BACKEND_PORT:-5001}:5000"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
 
   # Servicio de frontend: sirve los archivos estaticos y reenvia /api al backend.
   frontend:

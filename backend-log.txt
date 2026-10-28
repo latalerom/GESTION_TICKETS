@@ -1,0 +1,685 @@
+2026-09-29 13:36:51.620 | Traceback (most recent call last):
+2026-09-29 13:36:51.620 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 681, in connect
+2026-09-29 13:36:51.620 |     sock = socket.create_connection(
+2026-09-29 13:36:51.620 |   File "/usr/local/lib/python3.10/socket.py", line 857, in create_connection
+2026-09-29 13:36:51.620 |     raise err
+2026-09-29 13:36:51.620 |   File "/usr/local/lib/python3.10/socket.py", line 845, in create_connection
+2026-09-29 13:36:51.620 |     sock.connect(sa)
+2026-09-29 13:36:51.620 | ConnectionRefusedError: [Errno 111] Connection refused
+2026-09-29 13:36:51.620 | 
+2026-09-29 13:36:51.620 | During handling of the above exception, another exception occurred:
+2026-09-29 13:36:51.621 | 
+2026-09-29 13:36:51.621 | Traceback (most recent call last):
+2026-09-29 13:36:51.621 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:51.621 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:51.621 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:51.622 |     return self.pool.connect()
+2026-09-29 13:36:51.622 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:51.623 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:51.623 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:51.624 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:51.624 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:51.624 |     rec = pool._do_get()
+2026-09-29 13:36:51.624 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:51.625 |     with util.safe_reraise():
+2026-09-29 13:36:51.625 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:51.625 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:51.625 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:51.626 |     return self._create_connection()
+2026-09-29 13:36:51.626 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:51.626 |     return _ConnectionRecord(self)
+2026-09-29 13:36:51.626 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:51.626 |     self.__connect()
+2026-09-29 13:36:51.626 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:51.627 |     with util.safe_reraise():
+2026-09-29 13:36:51.627 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:51.627 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:51.627 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:51.627 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:51.627 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:51.628 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:51.628 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:51.629 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:51.629 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:51.629 |     self.connect()
+2026-09-29 13:36:51.629 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:51.630 |     raise exc
+2026-09-29 13:36:51.630 | pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:51.630 | 
+2026-09-29 13:36:51.630 | The above exception was the direct cause of the following exception:
+2026-09-29 13:36:51.630 | 
+2026-09-29 13:36:51.630 | Traceback (most recent call last):
+2026-09-29 13:36:51.630 |   File "/app/backend/app.py", line 71, in <module>
+2026-09-29 13:36:51.630 |     app = create_app()
+2026-09-29 13:36:51.630 |   File "/app/backend/app.py", line 68, in create_app
+2026-09-29 13:36:51.630 |     return ApplicationFactory().create()
+2026-09-29 13:36:51.630 |   File "/app/backend/app.py", line 33, in create
+2026-09-29 13:36:51.630 |     self.initialize_database(app)
+2026-09-29 13:36:51.630 |   File "/app/backend/app.py", line 62, in initialize_database
+2026-09-29 13:36:51.630 |     db.create_all()
+2026-09-29 13:36:51.630 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 900, in create_all
+2026-09-29 13:36:51.631 |     self._call_for_binds(bind_key, "create_all")
+2026-09-29 13:36:51.631 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 881, in _call_for_binds
+2026-09-29 13:36:51.631 |     getattr(metadata, op_name)(bind=engine)
+2026-09-29 13:36:51.632 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/sql/schema.py", line 5929, in create_all
+2026-09-29 13:36:51.633 |     bind._run_ddl_visitor(
+2026-09-29 13:36:51.633 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3269, in _run_ddl_visitor
+2026-09-29 13:36:51.634 |     with self.begin() as conn:
+2026-09-29 13:36:51.634 |   File "/usr/local/lib/python3.10/contextlib.py", line 135, in __enter__
+2026-09-29 13:36:51.635 |     return next(self.gen)
+2026-09-29 13:36:51.635 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3259, in begin
+2026-09-29 13:36:51.636 |     with self.connect() as conn:
+2026-09-29 13:36:51.636 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-09-29 13:36:51.636 |     return self._connection_cls(self)
+2026-09-29 13:36:51.636 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-09-29 13:36:51.636 |     Connection._handle_dbapi_exception_noconnection(
+2026-09-29 13:36:51.636 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-09-29 13:36:51.637 |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-09-29 13:36:51.637 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:51.637 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:51.637 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:51.638 |     return self.pool.connect()
+2026-09-29 13:36:51.638 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:51.638 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:51.638 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:51.639 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:51.639 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:51.639 |     rec = pool._do_get()
+2026-09-29 13:36:51.639 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:51.639 |     with util.safe_reraise():
+2026-09-29 13:36:51.639 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:51.639 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:51.639 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:51.639 |     return self._create_connection()
+2026-09-29 13:36:51.639 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:51.639 |     return _ConnectionRecord(self)
+2026-09-29 13:36:51.639 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:51.640 |     self.__connect()
+2026-09-29 13:36:51.640 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:51.640 |     with util.safe_reraise():
+2026-09-29 13:36:51.640 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:51.640 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:51.640 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:51.641 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:51.641 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:51.641 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:51.641 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:51.641 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:51.641 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:51.641 |     self.connect()
+2026-09-29 13:36:51.641 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:51.641 |     raise exc
+2026-09-29 13:36:51.641 | sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:51.641 | (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-09-29 13:36:52.937 | Traceback (most recent call last):
+2026-09-29 13:36:52.937 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 681, in connect
+2026-09-29 13:36:52.937 |     sock = socket.create_connection(
+2026-09-29 13:36:52.937 |   File "/usr/local/lib/python3.10/socket.py", line 857, in create_connection
+2026-09-29 13:36:52.937 |     raise err
+2026-09-29 13:36:52.937 |   File "/usr/local/lib/python3.10/socket.py", line 845, in create_connection
+2026-09-29 13:36:52.938 |     sock.connect(sa)
+2026-09-29 13:36:52.938 | ConnectionRefusedError: [Errno 111] Connection refused
+2026-09-29 13:36:52.938 | 
+2026-09-29 13:36:52.938 | During handling of the above exception, another exception occurred:
+2026-09-29 13:36:52.938 | 
+2026-09-29 13:36:52.938 | Traceback (most recent call last):
+2026-09-29 13:36:52.938 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:52.940 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:52.940 |     return self.pool.connect()
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:52.940 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:52.940 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:52.940 |     rec = pool._do_get()
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:52.940 |     with util.safe_reraise():
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:52.940 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:52.940 |     return self._create_connection()
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:52.940 |     return _ConnectionRecord(self)
+2026-09-29 13:36:52.940 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:52.940 |     self.__connect()
+2026-09-29 13:36:52.941 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:52.941 |     with util.safe_reraise():
+2026-09-29 13:36:52.941 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:52.941 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:52.941 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:52.942 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:52.942 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:52.942 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:52.942 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:52.942 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:52.942 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:52.942 |     self.connect()
+2026-09-29 13:36:52.942 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:52.942 |     raise exc
+2026-09-29 13:36:52.942 | pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:52.943 | 
+2026-09-29 13:36:52.943 | The above exception was the direct cause of the following exception:
+2026-09-29 13:36:52.943 | 
+2026-09-29 13:36:52.943 | Traceback (most recent call last):
+2026-09-29 13:36:52.943 |   File "/app/backend/app.py", line 71, in <module>
+2026-09-29 13:36:52.943 |     app = create_app()
+2026-09-29 13:36:52.943 |   File "/app/backend/app.py", line 68, in create_app
+2026-09-29 13:36:52.943 |     return ApplicationFactory().create()
+2026-09-29 13:36:52.943 |   File "/app/backend/app.py", line 33, in create
+2026-09-29 13:36:52.943 |     self.initialize_database(app)
+2026-09-29 13:36:52.943 |   File "/app/backend/app.py", line 62, in initialize_database
+2026-09-29 13:36:52.943 |     db.create_all()
+2026-09-29 13:36:52.943 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 900, in create_all
+2026-09-29 13:36:52.943 |     self._call_for_binds(bind_key, "create_all")
+2026-09-29 13:36:52.943 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 881, in _call_for_binds
+2026-09-29 13:36:52.943 |     getattr(metadata, op_name)(bind=engine)
+2026-09-29 13:36:52.943 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/sql/schema.py", line 5929, in create_all
+2026-09-29 13:36:52.945 |     bind._run_ddl_visitor(
+2026-09-29 13:36:52.945 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3269, in _run_ddl_visitor
+2026-09-29 13:36:52.945 |     with self.begin() as conn:
+2026-09-29 13:36:52.945 |   File "/usr/local/lib/python3.10/contextlib.py", line 135, in __enter__
+2026-09-29 13:36:52.946 |     return next(self.gen)
+2026-09-29 13:36:52.946 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3259, in begin
+2026-09-29 13:36:52.946 |     with self.connect() as conn:
+2026-09-29 13:36:52.947 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-09-29 13:36:52.947 |     return self._connection_cls(self)
+2026-09-29 13:36:52.947 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-09-29 13:36:52.947 |     Connection._handle_dbapi_exception_noconnection(
+2026-09-29 13:36:52.947 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-09-29 13:36:52.948 |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-09-29 13:36:52.948 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:52.948 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:52.948 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:52.949 |     return self.pool.connect()
+2026-09-29 13:36:52.949 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:52.949 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:52.949 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:52.949 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:52.949 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:52.949 |     rec = pool._do_get()
+2026-09-29 13:36:52.949 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:52.950 |     with util.safe_reraise():
+2026-09-29 13:36:52.950 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:52.950 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:52.950 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:52.950 |     return self._create_connection()
+2026-09-29 13:36:52.950 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:52.950 |     return _ConnectionRecord(self)
+2026-09-29 13:36:52.950 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:52.950 |     self.__connect()
+2026-09-29 13:36:52.950 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:52.951 |     with util.safe_reraise():
+2026-09-29 13:36:52.951 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:52.951 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:52.951 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:52.951 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:52.951 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:52.951 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:52.951 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:52.952 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:52.952 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:52.952 |     self.connect()
+2026-09-29 13:36:52.952 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:52.952 |     raise exc
+2026-09-29 13:36:52.952 | sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:52.952 | (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-09-29 13:36:54.278 | Traceback (most recent call last):
+2026-09-29 13:36:54.278 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 681, in connect
+2026-09-29 13:36:54.278 |     sock = socket.create_connection(
+2026-09-29 13:36:54.278 |   File "/usr/local/lib/python3.10/socket.py", line 857, in create_connection
+2026-09-29 13:36:54.278 |     raise err
+2026-09-29 13:36:54.278 |   File "/usr/local/lib/python3.10/socket.py", line 845, in create_connection
+2026-09-29 13:36:54.278 |     sock.connect(sa)
+2026-09-29 13:36:54.278 | ConnectionRefusedError: [Errno 111] Connection refused
+2026-09-29 13:36:54.278 | 
+2026-09-29 13:36:54.278 | During handling of the above exception, another exception occurred:
+2026-09-29 13:36:54.278 | 
+2026-09-29 13:36:54.278 | Traceback (most recent call last):
+2026-09-29 13:36:54.278 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:54.278 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:54.278 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:54.279 |     return self.pool.connect()
+2026-09-29 13:36:54.279 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:54.279 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:54.279 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:54.280 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:54.280 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:54.280 |     rec = pool._do_get()
+2026-09-29 13:36:54.280 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:54.280 |     with util.safe_reraise():
+2026-09-29 13:36:54.280 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:54.281 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:54.281 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:54.281 |     return self._create_connection()
+2026-09-29 13:36:54.281 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:54.282 |     return _ConnectionRecord(self)
+2026-09-29 13:36:54.282 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:54.282 |     self.__connect()
+2026-09-29 13:36:54.282 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:54.282 |     with util.safe_reraise():
+2026-09-29 13:36:54.282 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:54.283 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:54.283 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:54.283 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:54.283 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:54.284 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:54.284 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:54.284 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:54.284 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:54.285 |     self.connect()
+2026-09-29 13:36:54.285 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:54.285 |     raise exc
+2026-09-29 13:36:54.285 | pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:54.285 | 
+2026-09-29 13:36:54.285 | The above exception was the direct cause of the following exception:
+2026-09-29 13:36:54.285 | 
+2026-09-29 13:36:54.285 | Traceback (most recent call last):
+2026-09-29 13:36:54.285 |   File "/app/backend/app.py", line 71, in <module>
+2026-09-29 13:36:54.285 |     app = create_app()
+2026-09-29 13:36:54.285 |   File "/app/backend/app.py", line 68, in create_app
+2026-09-29 13:36:54.286 |     return ApplicationFactory().create()
+2026-09-29 13:36:54.286 |   File "/app/backend/app.py", line 33, in create
+2026-09-29 13:36:54.286 |     self.initialize_database(app)
+2026-09-29 13:36:54.286 |   File "/app/backend/app.py", line 62, in initialize_database
+2026-09-29 13:36:54.286 |     db.create_all()
+2026-09-29 13:36:54.286 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 900, in create_all
+2026-09-29 13:36:54.286 |     self._call_for_binds(bind_key, "create_all")
+2026-09-29 13:36:54.286 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 881, in _call_for_binds
+2026-09-29 13:36:54.287 |     getattr(metadata, op_name)(bind=engine)
+2026-09-29 13:36:54.287 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/sql/schema.py", line 5929, in create_all
+2026-09-29 13:36:54.288 |     bind._run_ddl_visitor(
+2026-09-29 13:36:54.288 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3269, in _run_ddl_visitor
+2026-09-29 13:36:54.289 |     with self.begin() as conn:
+2026-09-29 13:36:54.289 |   File "/usr/local/lib/python3.10/contextlib.py", line 135, in __enter__
+2026-09-29 13:36:54.289 |     return next(self.gen)
+2026-09-29 13:36:54.289 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3259, in begin
+2026-09-29 13:36:54.290 |     with self.connect() as conn:
+2026-09-29 13:36:54.290 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-09-29 13:36:54.290 |     return self._connection_cls(self)
+2026-09-29 13:36:54.290 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-09-29 13:36:54.291 |     Connection._handle_dbapi_exception_noconnection(
+2026-09-29 13:36:54.291 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-09-29 13:36:54.291 |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-09-29 13:36:54.291 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:54.291 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:54.291 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:54.292 |     return self.pool.connect()
+2026-09-29 13:36:54.292 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:54.292 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:54.292 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:54.293 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:54.293 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:54.293 |     rec = pool._do_get()
+2026-09-29 13:36:54.293 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:54.293 |     with util.safe_reraise():
+2026-09-29 13:36:54.293 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:54.293 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:54.293 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:54.294 |     return self._create_connection()
+2026-09-29 13:36:54.294 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:54.294 |     return _ConnectionRecord(self)
+2026-09-29 13:36:54.294 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:54.294 |     self.__connect()
+2026-09-29 13:36:54.294 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:54.294 |     with util.safe_reraise():
+2026-09-29 13:36:54.294 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:54.294 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:54.294 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:54.295 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:54.295 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:54.295 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:54.295 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:54.295 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:54.295 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:54.295 |     self.connect()
+2026-09-29 13:36:54.295 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:54.296 |     raise exc
+2026-09-29 13:36:54.296 | sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:54.296 | (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-09-29 13:36:55.652 | Traceback (most recent call last):
+2026-09-29 13:36:55.652 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 681, in connect
+2026-09-29 13:36:55.652 |     sock = socket.create_connection(
+2026-09-29 13:36:55.652 |   File "/usr/local/lib/python3.10/socket.py", line 857, in create_connection
+2026-09-29 13:36:55.652 |     raise err
+2026-09-29 13:36:55.652 |   File "/usr/local/lib/python3.10/socket.py", line 845, in create_connection
+2026-09-29 13:36:55.652 |     sock.connect(sa)
+2026-09-29 13:36:55.652 | ConnectionRefusedError: [Errno 111] Connection refused
+2026-09-29 13:36:55.652 | 
+2026-09-29 13:36:55.652 | During handling of the above exception, another exception occurred:
+2026-09-29 13:36:55.652 | 
+2026-09-29 13:36:55.652 | Traceback (most recent call last):
+2026-09-29 13:36:55.652 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:55.653 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:55.653 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:55.653 |     return self.pool.connect()
+2026-09-29 13:36:55.653 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:55.653 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:55.653 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:55.654 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:55.654 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:55.655 |     rec = pool._do_get()
+2026-09-29 13:36:55.655 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:55.655 |     with util.safe_reraise():
+2026-09-29 13:36:55.655 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:55.656 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:55.656 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:55.657 |     return self._create_connection()
+2026-09-29 13:36:55.657 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:55.657 |     return _ConnectionRecord(self)
+2026-09-29 13:36:55.657 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:55.658 |     self.__connect()
+2026-09-29 13:36:55.658 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:55.659 |     with util.safe_reraise():
+2026-09-29 13:36:55.659 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:55.659 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:55.659 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:55.660 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:55.660 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:55.661 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:55.661 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:55.662 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:55.663 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:55.664 |     self.connect()
+2026-09-29 13:36:55.664 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:55.666 |     raise exc
+2026-09-29 13:36:55.666 | pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:55.666 | 
+2026-09-29 13:36:55.666 | The above exception was the direct cause of the following exception:
+2026-09-29 13:36:55.666 | 
+2026-09-29 13:36:55.666 | Traceback (most recent call last):
+2026-09-29 13:36:55.666 |   File "/app/backend/app.py", line 71, in <module>
+2026-09-29 13:36:55.666 |     app = create_app()
+2026-09-29 13:36:55.666 |   File "/app/backend/app.py", line 68, in create_app
+2026-09-29 13:36:55.666 |     return ApplicationFactory().create()
+2026-09-29 13:36:55.666 |   File "/app/backend/app.py", line 33, in create
+2026-09-29 13:36:55.666 |     self.initialize_database(app)
+2026-09-29 13:36:55.666 |   File "/app/backend/app.py", line 62, in initialize_database
+2026-09-29 13:36:55.666 |     db.create_all()
+2026-09-29 13:36:55.666 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 900, in create_all
+2026-09-29 13:36:55.666 |     self._call_for_binds(bind_key, "create_all")
+2026-09-29 13:36:55.666 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 881, in _call_for_binds
+2026-09-29 13:36:55.666 |     getattr(metadata, op_name)(bind=engine)
+2026-09-29 13:36:55.666 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/sql/schema.py", line 5929, in create_all
+2026-09-29 13:36:55.669 |     bind._run_ddl_visitor(
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3269, in _run_ddl_visitor
+2026-09-29 13:36:55.669 |     with self.begin() as conn:
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/contextlib.py", line 135, in __enter__
+2026-09-29 13:36:55.669 |     return next(self.gen)
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3259, in begin
+2026-09-29 13:36:55.669 |     with self.connect() as conn:
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-09-29 13:36:55.669 |     return self._connection_cls(self)
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-09-29 13:36:55.669 |     Connection._handle_dbapi_exception_noconnection(
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-09-29 13:36:55.669 |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:55.669 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:55.669 |     return self.pool.connect()
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:55.669 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:55.669 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:55.669 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:55.671 |     rec = pool._do_get()
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:55.671 |     with util.safe_reraise():
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:55.671 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:55.671 |     return self._create_connection()
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:55.671 |     return _ConnectionRecord(self)
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:55.671 |     self.__connect()
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:55.671 |     with util.safe_reraise():
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:55.671 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:55.671 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:55.671 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:55.671 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:55.671 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:55.672 |     self.connect()
+2026-09-29 13:36:55.672 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:55.673 |     raise exc
+2026-09-29 13:36:55.673 | sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:55.673 | (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-09-29 13:36:57.478 | Traceback (most recent call last):
+2026-09-29 13:36:57.478 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 681, in connect
+2026-09-29 13:36:57.478 |     sock = socket.create_connection(
+2026-09-29 13:36:57.478 |   File "/usr/local/lib/python3.10/socket.py", line 857, in create_connection
+2026-09-29 13:36:57.479 |     raise err
+2026-09-29 13:36:57.479 |   File "/usr/local/lib/python3.10/socket.py", line 845, in create_connection
+2026-09-29 13:36:57.479 |     sock.connect(sa)
+2026-09-29 13:36:57.479 | ConnectionRefusedError: [Errno 111] Connection refused
+2026-09-29 13:36:57.479 | 
+2026-09-29 13:36:57.479 | During handling of the above exception, another exception occurred:
+2026-09-29 13:36:57.479 | 
+2026-09-29 13:36:57.479 | Traceback (most recent call last):
+2026-09-29 13:36:57.479 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:57.480 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:57.480 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:57.481 |     return self.pool.connect()
+2026-09-29 13:36:57.481 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:57.481 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:57.481 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:57.481 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:57.482 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:57.482 |     rec = pool._do_get()
+2026-09-29 13:36:57.482 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:57.482 |     with util.safe_reraise():
+2026-09-29 13:36:57.482 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:57.482 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:57.482 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:57.482 |     return self._create_connection()
+2026-09-29 13:36:57.482 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:57.482 |     return _ConnectionRecord(self)
+2026-09-29 13:36:57.482 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:57.483 |     self.__connect()
+2026-09-29 13:36:57.483 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:57.483 |     with util.safe_reraise():
+2026-09-29 13:36:57.483 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:57.483 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:57.483 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:57.483 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:57.483 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:57.484 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:57.484 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:57.484 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:57.484 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:57.484 |     self.connect()
+2026-09-29 13:36:57.484 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:57.485 |     raise exc
+2026-09-29 13:36:57.485 | pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:57.485 | 
+2026-09-29 13:36:57.485 | The above exception was the direct cause of the following exception:
+2026-09-29 13:36:57.485 | 
+2026-09-29 13:36:57.485 | Traceback (most recent call last):
+2026-09-29 13:36:57.485 |   File "/app/backend/app.py", line 71, in <module>
+2026-09-29 13:36:57.485 |     app = create_app()
+2026-09-29 13:36:57.485 |   File "/app/backend/app.py", line 68, in create_app
+2026-09-29 13:36:57.485 |     return ApplicationFactory().create()
+2026-09-29 13:36:57.485 |   File "/app/backend/app.py", line 33, in create
+2026-09-29 13:36:57.485 |     self.initialize_database(app)
+2026-09-29 13:36:57.485 |   File "/app/backend/app.py", line 62, in initialize_database
+2026-09-29 13:36:57.485 |     db.create_all()
+2026-09-29 13:36:57.485 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 900, in create_all
+2026-09-29 13:36:57.485 |     self._call_for_binds(bind_key, "create_all")
+2026-09-29 13:36:57.485 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 881, in _call_for_binds
+2026-09-29 13:36:57.486 |     getattr(metadata, op_name)(bind=engine)
+2026-09-29 13:36:57.486 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/sql/schema.py", line 5929, in create_all
+2026-09-29 13:36:57.487 |     bind._run_ddl_visitor(
+2026-09-29 13:36:57.487 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3269, in _run_ddl_visitor
+2026-09-29 13:36:57.488 |     with self.begin() as conn:
+2026-09-29 13:36:57.488 |   File "/usr/local/lib/python3.10/contextlib.py", line 135, in __enter__
+2026-09-29 13:36:57.488 |     return next(self.gen)
+2026-09-29 13:36:57.488 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3259, in begin
+2026-09-29 13:36:57.489 |     with self.connect() as conn:
+2026-09-29 13:36:57.489 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-09-29 13:36:57.489 |     return self._connection_cls(self)
+2026-09-29 13:36:57.489 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-09-29 13:36:57.490 |     Connection._handle_dbapi_exception_noconnection(
+2026-09-29 13:36:57.490 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-09-29 13:36:57.490 |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-09-29 13:36:57.490 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:36:57.490 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:36:57.490 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:36:57.491 |     return self.pool.connect()
+2026-09-29 13:36:57.491 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:36:57.491 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:36:57.491 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:36:57.492 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:36:57.492 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:36:57.492 |     rec = pool._do_get()
+2026-09-29 13:36:57.492 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:36:57.492 |     with util.safe_reraise():
+2026-09-29 13:36:57.492 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:57.493 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:57.493 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:36:57.493 |     return self._create_connection()
+2026-09-29 13:36:57.493 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:36:57.493 |     return _ConnectionRecord(self)
+2026-09-29 13:36:57.493 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:36:57.494 |     self.__connect()
+2026-09-29 13:36:57.495 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:36:57.495 |     with util.safe_reraise():
+2026-09-29 13:36:57.495 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:36:57.495 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:36:57.495 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:36:57.495 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:36:57.495 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:36:57.495 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:36:57.495 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:36:57.495 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:36:57.495 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:36:57.496 |     self.connect()
+2026-09-29 13:36:57.496 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:36:57.496 |     raise exc
+2026-09-29 13:36:57.496 | sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:36:57.496 | (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-09-29 13:37:00.048 | Traceback (most recent call last):
+2026-09-29 13:37:00.048 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 681, in connect
+2026-09-29 13:37:00.048 |     sock = socket.create_connection(
+2026-09-29 13:37:00.048 |   File "/usr/local/lib/python3.10/socket.py", line 857, in create_connection
+2026-09-29 13:37:00.048 |     raise err
+2026-09-29 13:37:00.048 |   File "/usr/local/lib/python3.10/socket.py", line 845, in create_connection
+2026-09-29 13:37:00.048 |     sock.connect(sa)
+2026-09-29 13:37:00.049 | ConnectionRefusedError: [Errno 111] Connection refused
+2026-09-29 13:37:00.049 | 
+2026-09-29 13:37:00.049 | During handling of the above exception, another exception occurred:
+2026-09-29 13:37:00.049 | 
+2026-09-29 13:37:00.049 | Traceback (most recent call last):
+2026-09-29 13:37:00.049 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:37:00.049 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:37:00.049 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:37:00.049 |     return self.pool.connect()
+2026-09-29 13:37:00.049 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:37:00.049 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:37:00.049 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:37:00.050 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:37:00.050 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:37:00.050 |     rec = pool._do_get()
+2026-09-29 13:37:00.050 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:37:00.050 |     with util.safe_reraise():
+2026-09-29 13:37:00.050 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:37:00.050 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:37:00.050 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:37:00.051 |     return self._create_connection()
+2026-09-29 13:37:00.051 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:37:00.051 |     return _ConnectionRecord(self)
+2026-09-29 13:37:00.051 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:37:00.051 |     self.__connect()
+2026-09-29 13:37:00.051 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:37:00.051 |     with util.safe_reraise():
+2026-09-29 13:37:00.051 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:37:00.051 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:37:00.051 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:37:00.052 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:37:00.052 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:37:00.052 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:37:00.052 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:37:00.052 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:37:00.052 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:37:00.053 |     self.connect()
+2026-09-29 13:37:00.053 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:37:00.054 |     raise exc
+2026-09-29 13:37:00.054 | pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:37:00.054 | 
+2026-09-29 13:37:00.054 | The above exception was the direct cause of the following exception:
+2026-09-29 13:37:00.054 | 
+2026-09-29 13:37:00.054 | Traceback (most recent call last):
+2026-09-29 13:37:00.054 |   File "/app/backend/app.py", line 71, in <module>
+2026-09-29 13:37:00.055 |     app = create_app()
+2026-09-29 13:37:00.055 |   File "/app/backend/app.py", line 68, in create_app
+2026-09-29 13:37:00.055 |     return ApplicationFactory().create()
+2026-09-29 13:37:00.055 |   File "/app/backend/app.py", line 33, in create
+2026-09-29 13:37:00.056 |     self.initialize_database(app)
+2026-09-29 13:37:00.056 |   File "/app/backend/app.py", line 62, in initialize_database
+2026-09-29 13:37:00.056 |     db.create_all()
+2026-09-29 13:37:00.056 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 900, in create_all
+2026-09-29 13:37:00.058 |     self._call_for_binds(bind_key, "create_all")
+2026-09-29 13:37:00.058 |   File "/usr/local/lib/python3.10/site-packages/flask_sqlalchemy/extension.py", line 881, in _call_for_binds
+2026-09-29 13:37:00.058 |     getattr(metadata, op_name)(bind=engine)
+2026-09-29 13:37:00.058 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/sql/schema.py", line 5929, in create_all
+2026-09-29 13:37:00.059 |     bind._run_ddl_visitor(
+2026-09-29 13:37:00.059 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3269, in _run_ddl_visitor
+2026-09-29 13:37:00.060 |     with self.begin() as conn:
+2026-09-29 13:37:00.060 |   File "/usr/local/lib/python3.10/contextlib.py", line 135, in __enter__
+2026-09-29 13:37:00.060 |     return next(self.gen)
+2026-09-29 13:37:00.060 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3259, in begin
+2026-09-29 13:37:00.061 |     with self.connect() as conn:
+2026-09-29 13:37:00.061 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-09-29 13:37:00.062 |     return self._connection_cls(self)
+2026-09-29 13:37:00.062 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-09-29 13:37:00.062 |     Connection._handle_dbapi_exception_noconnection(
+2026-09-29 13:37:00.062 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-09-29 13:37:00.063 |     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-09-29 13:37:00.063 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-09-29 13:37:00.063 |     self._dbapi_connection = engine.raw_connection()
+2026-09-29 13:37:00.063 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-09-29 13:37:00.064 |     return self.pool.connect()
+2026-09-29 13:37:00.064 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-09-29 13:37:00.064 |     return _ConnectionFairy._checkout(self)
+2026-09-29 13:37:00.064 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1290, in _checkout
+2026-09-29 13:37:00.065 |     fairy = _ConnectionRecord.checkout(pool)
+2026-09-29 13:37:00.065 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-09-29 13:37:00.065 |     rec = pool._do_get()
+2026-09-29 13:37:00.065 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-09-29 13:37:00.065 |     with util.safe_reraise():
+2026-09-29 13:37:00.065 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:37:00.065 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:37:00.065 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-09-29 13:37:00.065 |     return self._create_connection()
+2026-09-29 13:37:00.065 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-09-29 13:37:00.066 |     return _ConnectionRecord(self)
+2026-09-29 13:37:00.066 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-09-29 13:37:00.066 |     self.__connect()
+2026-09-29 13:37:00.066 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-09-29 13:37:00.066 |     with util.safe_reraise():
+2026-09-29 13:37:00.066 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-09-29 13:37:00.066 |     raise exc_value.with_traceback(exc_tb)
+2026-09-29 13:37:00.066 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-09-29 13:37:00.066 |     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-09-29 13:37:00.066 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-09-29 13:37:00.067 |     return dialect.connect(*cargs_tup, **cparams)
+2026-09-29 13:37:00.067 |   File "/usr/local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-09-29 13:37:00.067 |     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-09-29 13:37:00.067 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 373, in __init__
+2026-09-29 13:37:00.067 |     self.connect()
+2026-09-29 13:37:00.067 |   File "/usr/local/lib/python3.10/site-packages/pymysql/connections.py", line 744, in connect
+2026-09-29 13:37:00.067 |     raise exc
+2026-09-29 13:37:00.067 | sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on 'mysql' ([Errno 111] Connection refused)")
+2026-09-29 13:37:00.067 | (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-09-29 13:37:06.695 |  * Serving Flask app 'app'
+2026-09-29 13:37:06.696 |  * Debug mode: off
+2026-09-29 13:37:06.698 | INFO:werkzeug:WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+2026-09-29 13:37:06.698 |  * Running on all addresses (0.0.0.0)
+2026-09-29 13:37:06.698 |  * Running on http://127.0.0.1:5000
+2026-09-29 13:37:06.698 |  * Running on http://172.18.0.3:5000
+2026-09-29 13:37:06.698 | INFO:werkzeug:Press CTRL+C to quit
