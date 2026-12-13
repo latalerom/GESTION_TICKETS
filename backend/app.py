@@ -9,6 +9,7 @@ from controllers.auth_controller import auth_bp
 from controllers.ticket_controller import ticket_bp
 from models import db
 from services.database_seeder import DatabaseSeeder
+from services.migration_service import MigrationService
 from services.schema_service import SchemaService
 from swagger.swagger_config import SwaggerConfig
 
@@ -59,9 +60,15 @@ class ApplicationFactory:
 
     def initialize_database(self, app):
         with app.app_context():
-            db.create_all()
-            SchemaService().sync()
-            DatabaseSeeder().seed()
+            migration_service = MigrationService()
+
+            def run_init(raw_conn):
+                db.create_all()
+                SchemaService().sync()
+                migration_service.apply_pending(raw_conn=raw_conn)
+                DatabaseSeeder().seed()
+
+            migration_service.run_serialized(run_init)
 
 
 def create_app():

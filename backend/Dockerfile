@@ -8,5 +8,6 @@ RUN pip install -r requirements.txt
 
 COPY backend/ .
 COPY frontend/ /app/frontend/
+COPY sql/ /app/sql/
 
 CMD ["python", "app.py"]

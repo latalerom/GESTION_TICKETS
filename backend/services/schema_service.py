@@ -60,22 +60,19 @@ class SchemaService:
     INDEXES = {
         "usuario": {
             "ix_usuario_rol": "CREATE INDEX ix_usuario_rol ON usuario (rol)",
-            "ix_usuario_activo": "CREATE INDEX ix_usuario_activo ON usuario (activo)",
         },
         "ticket": {
             "ix_ticket_usuario_id": "CREATE INDEX ix_ticket_usuario_id ON ticket (usuario_id)",
-            "ix_ticket_estado": "CREATE INDEX ix_ticket_estado ON ticket (estado)",
-            "ix_ticket_prioridad": "CREATE INDEX ix_ticket_prioridad ON ticket (prioridad)",
             "ix_ticket_creado_en": "CREATE INDEX ix_ticket_creado_en ON ticket (creado_en)",
             "ix_ticket_asignado_a_id": "CREATE INDEX ix_ticket_asignado_a_id ON ticket (asignado_a_id)",
             "ix_ticket_cerrado_por_id": "CREATE INDEX ix_ticket_cerrado_por_id ON ticket (cerrado_por_id)",
-            "ix_ticket_usuario_estado": "CREATE INDEX ix_ticket_usuario_estado ON ticket (usuario_id, estado)",
             "ix_ticket_estado_prioridad_creado": "CREATE INDEX ix_ticket_estado_prioridad_creado ON ticket (estado, prioridad, creado_en)",
-            "ix_ticket_asignado_estado": "CREATE INDEX ix_ticket_asignado_estado ON ticket (asignado_a_id, estado)",
+        },
+        "ticket_historial": {
+            "ix_ticket_historial_ticket_id": "CREATE INDEX ix_ticket_historial_ticket_id ON ticket_historial (ticket_id)",
+            "ix_ticket_historial_usuario_id": "CREATE INDEX ix_ticket_historial_usuario_id ON ticket_historial (usuario_id)",
         },
         "invitacion_usuario": {
-            "ix_invitacion_usuario_email": "CREATE INDEX ix_invitacion_usuario_email ON invitacion_usuario (email)",
-            "ix_invitacion_usuario_expira_en": "CREATE INDEX ix_invitacion_usuario_expira_en ON invitacion_usuario (expira_en)",
             "ix_invitacion_usuario_invitado_por_id": "CREATE INDEX ix_invitacion_usuario_invitado_por_id ON invitacion_usuario (invitado_por_id)",
             "ix_invitacion_usuario_email_usada_expira": "CREATE INDEX ix_invitacion_usuario_email_usada_expira ON invitacion_usuario (email, usada, expira_en)",
         },
@@ -256,7 +253,8 @@ class SchemaService:
                 "SET cerrado_en = COALESCE(cerrado_en, actualizado_en, creado_en, CURRENT_TIMESTAMP), "
                 "cerrado_por_id = COALESCE(cerrado_por_id, asignado_a_id, usuario_id), "
                 "solucion_cierre = COALESCE(NULLIF(TRIM(solucion_cierre), ''), 'Cierre migrado sin detalle registrado') "
-                "WHERE estado = 'resuelto'"
+                "WHERE estado = 'resuelto' "
+                "AND (cerrado_en IS NULL OR cerrado_por_id IS NULL OR solucion_cierre IS NULL OR TRIM(solucion_cierre) = '')"
             ))
 
         if inspector.has_table("ticket_historial"):
