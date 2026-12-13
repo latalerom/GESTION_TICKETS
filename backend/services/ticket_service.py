@@ -1,4 +1,5 @@
 from datetime import datetime
+import json
 
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -57,12 +58,53 @@ class TicketService:
         if ticket is None:
             return None
 
+        if db.engine.dialect.name == "mysql":
+            return self._list_history_via_procedure(ticket.id)
+
         return (
             TicketHistorial.query
             .filter_by(ticket_id=ticket.id)
             .order_by(TicketHistorial.id.desc())
             .all()
         )
+
+    def _list_history_via_procedure(self, ticket_id):
+        result = db.session.execute(
+            text("CALL sp_obtener_historial_ticket(:ticket_id)"),
+            {"ticket_id": ticket_id},
+        )
+        try:
+            rows = result.mappings().all()
+            raw_cursor = getattr(result, "cursor", None)
+            if raw_cursor is not None and hasattr(raw_cursor, "nextset"):
+                while raw_cursor.nextset():
+                    pass
+        finally:
+            result.close()
+
+        return [_HistoryRecordAdapter(self._normalize_history_row(row)) for row in rows]
+
+    def _normalize_history_row(self, row):
+        detalle = row["detalle"]
+        if isinstance(detalle, (str, bytes)):
+            detalle = json.loads(detalle)
+
+        creado_en = row["creado_en"]
+        if hasattr(creado_en, "isoformat"):
+            creado_en = creado_en.isoformat()
+
+        return {
+            "id": row["id"],
+            "ticket_id": row["ticket_id"],
+            "usuario_id": row["usuario_id"],
+            "usuario": row["usuario"],
+            "accion": row["accion"],
+            "campo": row["campo"],
+            "valor_anterior": row["valor_anterior"],
+            "valor_nuevo": row["valor_nuevo"],
+            "detalle": detalle,
+            "creado_en": creado_en,
+        }
 
     def create(
         self,
@@ -425,3 +467,13 @@ class TicketService:
             max_length = self.MAX_LENGTHS[field]
             if len(value) > max_length:
                 raise ValueError(f"{field} no puede superar {max_length} caracteres")
+
+
+class _HistoryRecordAdapter:
+    """Adaptador ligero para exponer .to_dict() sobre filas de sp_obtener_historial_ticket."""
+
+    def __init__(self, payload):
+        self._payload = payload
+
+    def to_dict(self):
+        return dict(self._payload)

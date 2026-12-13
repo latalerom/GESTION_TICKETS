@@ -384,6 +384,109 @@ class TicketFlowIntegrationTestCase(unittest.TestCase):
             hist_count = TicketHistorial.query.filter_by(ticket_id=ticket["id"]).count()
             self.assertEqual(hist_count, 1)
 
+    def test_14_history_permissions_and_status_codes(self):
+        cli_client = self.login_client("cliente.test@example.test", "ClientePass123")
+        otro_client = self.login_client("otro.test@example.test", "OtroPass123")
+        admin_client = self.login_client("admin.test@example.test", "AdminPass123")
+        anon_client = self.app.test_client()
+
+        ticket = self.create_sample_ticket(cli_client)
+        tid = ticket["id"]
+
+        # Sin sesion -> 401
+        self.assertEqual(anon_client.get(f"/api/tickets/{tid}/history").status_code, 401)
+        # Ticket inexistente -> 404
+        self.assertEqual(admin_client.get("/api/tickets/999999/history").status_code, 404)
+        # Cliente ajeno -> 403
+        self.assertEqual(otro_client.get(f"/api/tickets/{tid}/history").status_code, 403)
+        # Cliente propietario -> 200
+        self.assertEqual(cli_client.get(f"/api/tickets/{tid}/history").status_code, 200)
+        # Admin -> 200
+        self.assertEqual(admin_client.get(f"/api/tickets/{tid}/history").status_code, 200)
+
+    def test_15_history_contract_json_detalle_and_iso_date(self):
+        cli_client = self.login_client("cliente.test@example.test", "ClientePass123")
+        ticket = self.create_sample_ticket(cli_client, titulo="Detalle JSON test")
+
+        resp = cli_client.get(f"/api/tickets/{ticket['id']}/history")
+        self.assertEqual(resp.status_code, 200)
+        rows = resp.get_json()
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+
+        expected_keys = {
+            "id", "ticket_id", "usuario_id", "usuario", "accion",
+            "campo", "valor_anterior", "valor_nuevo", "detalle", "creado_en",
+        }
+        self.assertEqual(set(row.keys()), expected_keys)
+        self.assertEqual(row["accion"], "creado")
+        self.assertEqual(row["usuario"], "Cliente Test")
+        self.assertIsInstance(row["detalle"], dict)
+        self.assertEqual(row["detalle"]["titulo"], "Detalle JSON test")
+        self.assertRegex(row["creado_en"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
+
+    def test_16_history_left_join_with_null_usuario_and_desc_order(self):
+        admin_client = self.login_client("admin.test@example.test", "AdminPass123")
+        cli_client = self.login_client("cliente.test@example.test", "ClientePass123")
+        ticket = self.create_sample_ticket(cli_client)
+        tid = ticket["id"]
+
+        # Admin actualiza y luego se elimina referencia de usuario en historial (simulando usuario borrado)
+        r_upd = admin_client.put(f"/api/tickets/{tid}", json={"prioridad": "alta"})
+        self.assertEqual(r_upd.status_code, 200)
+
+        with self.app.app_context():
+            db.session.execute(
+                db.text("UPDATE ticket_historial SET usuario_id = NULL WHERE ticket_id = :tid AND accion = 'actualizado'"),
+                {"tid": tid},
+            )
+            db.session.commit()
+
+        resp = admin_client.get(f"/api/tickets/{tid}/history")
+        self.assertEqual(resp.status_code, 200)
+        rows = resp.get_json()
+        self.assertEqual(len(rows), 2)
+        self.assertGreater(rows[0]["id"], rows[1]["id"])
+        self.assertIsNone(rows[0]["usuario_id"])
+        self.assertIsNone(rows[0]["usuario"])
+
+    def test_17_history_empty_and_consecutive_calls_no_sync_error(self):
+        admin_client = self.login_client("admin.test@example.test", "AdminPass123")
+        ticket = self.create_sample_ticket(admin_client)
+        tid = ticket["id"]
+
+        with self.app.app_context():
+            db.session.execute(db.text("DELETE FROM ticket_historial WHERE ticket_id = :tid"), {"tid": tid})
+            db.session.commit()
+
+        # Llamadas consecutivas en la misma sesion / conexion
+        for _ in range(3):
+            r = admin_client.get(f"/api/tickets/{tid}/history")
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.get_json(), [])
+
+        # Otra operacion ORM posterior en el mismo endpoint no debe fallar
+        r_list = admin_client.get("/api/tickets")
+        self.assertEqual(r_list.status_code, 200)
+
+    def test_18_history_non_mysql_dialect_uses_orm_fallback(self):
+        from services.ticket_service import TicketService
+
+        admin_client = self.login_client("admin.test@example.test", "AdminPass123")
+        ticket = self.create_sample_ticket(admin_client)
+        tid = ticket["id"]
+
+        with self.app.app_context():
+            user = Usuario.query.get(self.admin_id)
+            svc = TicketService()
+            with patch.object(db.engine.dialect, "name", "sqlite"), patch.object(
+                svc, "_list_history_via_procedure"
+            ) as mock_sp:
+                items = svc.list_history_for_user(tid, user)
+                self.assertEqual(mock_sp.call_count, 0)
+                self.assertEqual(len(items), 1)
+                self.assertIsInstance(items[0], TicketHistorial)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
