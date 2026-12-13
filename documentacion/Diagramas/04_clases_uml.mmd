@@ -1,0 +1,207 @@
+classDiagram
+    class ApplicationFactory {
+        +config_class
+        +frontend_dir
+        +create()
+        +register_blueprints(app)
+        +register_error_handlers(app)
+        +register_frontend_routes(app)
+        +initialize_database(app)
+    }
+
+    class Config {
+        +SQLALCHEMY_DATABASE_URI
+        +SECRET_KEY
+        +APP_URL
+        +MAIL_SERVER
+        +MAIL_PORT
+        +SESSION_COOKIE_HTTPONLY
+        +SESSION_COOKIE_SAMESITE
+    }
+
+    class SwaggerConfig {
+        +TEMPLATE
+        +CONFIG
+        +init_app(app)
+    }
+
+    class MigrationService {
+        +sql_dir
+        +migrations
+        +lock_name
+        +lock_timeout
+        +run_serialized(callback)
+        +acquire_lock(cursor)
+        +release_lock(cursor)
+        +ensure_tracking_table(cursor)
+        +get_migration_records(cursor)
+        +mark_running(...)
+        +mark_applied(...)
+        +mark_failed(...)
+        +apply_pending(raw_conn)
+    }
+
+    class AuthController {
+        +auth_service
+        +invitation_service
+        +blueprint
+        +login()
+        +session_status()
+        +logout()
+        +update_profile()
+        +list_users()
+        +reset_user_password(user_id)
+        +update_user_access(user_id)
+        +create_invitation()
+        +get_invitation(token)
+        +register_user()
+    }
+
+    class TicketController {
+        +ticket_service
+        +auth_service
+        +blueprint
+        +list_tickets()
+        +stream_tickets()
+        +get_ticket(id)
+        +get_ticket_history(id)
+        +create_ticket()
+        +update_ticket(id)
+        +delete_ticket(id)
+    }
+
+    class AuthService {
+        +mail_service
+        +authenticate(email, password)
+        +get_user_by_id(user_id)
+        +password_matches(stored, plain)
+        +update_profile(user, data)
+        +list_users(current_user)
+        +reset_password(current_user, user_id)
+        +set_user_active(current_user, user_id, active)
+    }
+
+    class InvitationService {
+        +mail_service
+        +create_invitation(email, rol, invited_by, created_ip)
+        +get_invitation(token)
+        +register_user(token, nombre, password, ...)
+    }
+
+    class TicketService {
+        +mail_service
+        +PROCEDURE_PERMISSION_ERRORS
+        +PROCEDURE_VALUE_ERRORS
+        +list_for_user(user)
+        +get_for_user(ticket_id, user)
+        +list_history_for_user(ticket_id, user)
+        +_list_history_via_procedure(ticket_id)
+        +_normalize_history_row(row)
+        +_close_via_procedure(ticket_id, user_id, solucion_cierre)
+        +create(user, titulo, descripcion, ...)
+        +update(ticket, user, ...)
+        +delete(ticket, user)
+        +notify_status_change(ticket, user, prev)
+    }
+
+    class _HistoryRecordAdapter {
+        -_payload: dict
+        +to_dict()
+    }
+
+    class MailService {
+        +last_error
+        +send_invitation(email, link)
+        +send_password_reset(email, temp_pw)
+        +send_ticket_status_change(email, ticket, prev)
+        +send(recipient, subject, body, html)
+    }
+
+    class TicketEventBroker {
+        +listeners
+        +lock
+        +subscribe()
+        +unsubscribe(listener)
+        +publish(event_name, payload)
+        +stream(listener, user, is_authorized)
+        +should_deliver(event, user)
+    }
+
+    class SchemaService {
+        +sync()
+        +sync_columns(inspector, table, cols)
+        +sync_indexes(inspector)
+        +sync_foreign_keys(inspector)
+        +sync_check_constraints(inspector)
+        +backfill_legacy_data(inspector)
+    }
+
+    class DatabaseSeeder {
+        +INITIAL_USERS
+        +seed()
+    }
+
+    class Usuario {
+        +id: Integer
+        +nombre: String
+        +email: String
+        +password: String
+        +rol: Enum
+        +activo: Boolean
+        +to_dict()
+        +is_admin()
+    }
+
+    class Ticket {
+        +id: Integer
+        +titulo: String
+        +descripcion: Text
+        +prioridad: Enum
+        +estado: Enum
+        +solucion_cierre: Text
+        +to_dict()
+        +belongs_to(user)
+    }
+
+    class TicketHistorial {
+        +id: Integer
+        +accion: Enum
+        +campo: String
+        +detalle: JSON
+        +to_dict()
+    }
+
+    class InvitacionUsuario {
+        +id: Integer
+        +email: String
+        +rol: Enum
+        +token: String
+        +usada: Boolean
+        +is_available(now)
+        +to_dict()
+    }
+
+    ApplicationFactory --> Config
+    ApplicationFactory --> SwaggerConfig
+    ApplicationFactory --> MigrationService : run_serialized()
+    ApplicationFactory --> SchemaService
+    ApplicationFactory --> DatabaseSeeder
+    ApplicationFactory --> AuthController
+    ApplicationFactory --> TicketController
+    AuthController --> AuthService
+    AuthController --> InvitationService
+    AuthController --> TicketEventBroker
+    TicketController --> TicketService
+    TicketController --> AuthService
+    TicketController --> TicketEventBroker
+    AuthService --> MailService
+    AuthService --> Usuario
+    InvitationService --> MailService
+    InvitationService --> InvitacionUsuario
+    InvitationService --> Usuario
+    TicketService --> MailService
+    TicketService --> Ticket
+    TicketService --> TicketHistorial
+    TicketService --> _HistoryRecordAdapter : adapta filas SP
+    TicketService --> Usuario
+    TicketService --> TicketEventBroker

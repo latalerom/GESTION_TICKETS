@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor U as Usuario
+    participant FE as Frontend (login.html / auth.js)
+    participant API as AuthController (/api/login)
+    participant SVC as AuthService
+    participant DB as MySQL (usuario)
+    participant SSE as TicketEventBroker
+
+    U->>FE: Ingresa email y contrasena
+    FE->>API: POST /api/login {email, password}
+    alt Faltan campos obligatorios
+        API-->>FE: 400 {"error": "Correo y contrasena son obligatorios"}
+    else Campos completos
+        API->>SVC: authenticate(email, password)
+        SVC->>DB: SELECT * FROM usuario WHERE email = ?
+        DB-->>SVC: Registro usuario o None
+        alt Usuario inexistente, inactivo o clave invalida
+            SVC-->>API: None
+            API-->>FE: 401 {"error": "Correo o contrasena incorrectos"}
+            FE-->>U: Muestra toast de error
+        else Credenciales validas
+            SVC-->>API: Objeto Usuario
+            API->>API: session["user_id"] = user.id
+            API->>SSE: publish("activity", user_login)
+            API-->>FE: 200 {message, user}
+            FE-->>U: Redirige a dashboard.html
+        end
+    end

@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor U as Cliente / Admin
+    participant FE as Frontend (dashboard.html)
+    participant API as TicketController
+    participant SVC as TicketService
+    participant DB as MySQL (ticket / ticket_historial)
+    participant SSE as TicketEventBroker
+
+    U->>FE: Completa formulario Crear ticket y envia
+    FE->>API: POST /api/tickets {titulo, descripcion, tipo_ticket, area, departamento, ...}
+    API->>API: require_user()
+    alt Sin sesion valida
+        API-->>FE: 401 {"error": "Debes iniciar sesion"}
+    else Usuario autenticado
+        API->>SVC: create(user, ...)
+        alt Faltan campos o excede longitud maxima
+            SVC-->>API: ValueError
+            API-->>FE: 400 {"error": "..."}
+        else Datos validos
+            SVC->>DB: INSERT ticket + flush()
+            SVC->>DB: INSERT ticket_historial (accion="creado")
+            SVC->>DB: COMMIT
+            SVC->>SSE: publish("ticket_created", payload)
+            SVC->>SSE: publish("activity", payload)
+            SVC-->>API: ticket
+            API-->>FE: 201 ticket.to_dict()
+            FE-->>U: Toast de exito, recarga tabla y muestra vista Tickets
+        end
+    end

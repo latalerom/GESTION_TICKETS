@@ -1,0 +1,36 @@
+sequenceDiagram
+    actor A as Administrador
+    actor I as Usuario Invitado
+    participant FE as Frontend (dashboard / register)
+    participant API as AuthController
+    participant SVC as InvitationService
+    participant MAIL as MailService (SMTP)
+    participant DB as MySQL (invitacion_usuario / usuario)
+    participant SSE as TicketEventBroker
+
+    A->>FE: Completa formulario Invitar usuario
+    FE->>API: POST /api/invitations {email, rol}
+    API->>SVC: create_invitation(email, rol, invited_by, ip)
+    SVC->>DB: Verifica email no registrado y guarda invitacion (24h)
+    SVC->>MAIL: send_invitation(email, link)
+    MAIL-->>SVC: sent (True/False)
+    SVC->>SSE: publish("activity", user_invited)
+    SVC-->>API: (invitation, link, sent, email_error)
+    API-->>FE: 201 {invitation, registration_link, email_sent}
+
+    I->>FE: Abre register.html?token=...
+    FE->>API: GET /api/invitations/<token>
+    API->>SVC: get_invitation(token)
+    SVC->>DB: SELECT invitacion_usuario WHERE token = ?
+    alt Token invalido, usado o expirado
+        API-->>FE: 404 {"error": "La invitacion no existe o ya expiro"}
+    else Token valido
+        API-->>FE: 200 {email, rol}
+        I->>FE: Completa datos y acepta politicas
+        FE->>API: POST /api/register {token, nombre, password, privacy_accepted, terms_accepted}
+        API->>SVC: register_user(...)
+        SVC->>DB: INSERT usuario + UPDATE invitacion (usada=true)
+        SVC->>SSE: publish("activity", user_registered)
+        API->>API: session["user_id"] = user.id
+        API-->>FE: 201 {message, user}
+    end

@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor U as Cliente / Administrador
+    participant API as TicketController (GET /api/tickets/<id>/history)
+    participant SVC as TicketService
+    participant DB as MySQL 8.4.13 (sp_obtener_historial_ticket)
+    participant ADP as _HistoryRecordAdapter
+
+    U->>API: GET /api/tickets/<id>/history
+    API->>API: require_user()
+    alt Sin sesion valida
+        API-->>U: 401 {"error": "Debes iniciar sesion"}
+    else Usuario autenticado
+        API->>SVC: list_history_for_user(id, user)
+        SVC->>SVC: get_for_user(id, user)
+        alt Ticket no existe
+            SVC-->>API: Abort 404
+        else Cliente no es propietario ni admin
+            SVC-->>API: None
+            API-->>U: 403 {"error": "No tienes permisos para esta accion"}
+        else Autorizado
+            alt Dialecto == mysql
+                SVC->>DB: CALL sp_obtener_historial_ticket(:ticket_id)
+                Note over DB: LEFT JOIN usuario · ORDER BY h.id DESC
+                DB-->>SVC: Filas crudas (JSON str/bytes, datetime)
+                SVC->>SVC: Drain cursor.nextset() + result.close()
+                SVC->>SVC: _normalize_history_row() (json.loads + isoformat)
+                SVC->>ADP: Envuelve cada dict en _HistoryRecordAdapter
+                ADP-->>SVC: Lista con .to_dict()
+            else Otro dialecto (fallback ORM)
+                SVC->>DB: TicketHistorial.query.filter_by(...).order_by(id DESC)
+                DB-->>SVC: Instancias TicketHistorial
+            end
+            SVC-->>API: history
+            API->>API: [item.to_dict() for item in history]
+            API-->>U: 200 JSON (10 claves exactas)
+        end
+    end

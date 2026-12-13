@@ -1,0 +1,84 @@
+erDiagram
+    usuario {
+        INT id PK "AUTO_INCREMENT"
+        VARCHAR_100 nombre "NULL"
+        VARCHAR_254 email UK "NOT NULL"
+        VARCHAR_255 password "NOT NULL"
+        ENUM rol "admin, cliente"
+        BOOLEAN activo "DEFAULT true"
+        VARCHAR_30 telefono "NULL"
+        VARCHAR_100 cargo "NULL"
+        TEXT bio "NULL"
+        LONGTEXT foto_perfil "NULL"
+        DATETIME creado_en "NOT NULL"
+        DATETIME actualizado_en "NOT NULL"
+    }
+
+    ticket {
+        INT id PK "AUTO_INCREMENT"
+        VARCHAR_200 titulo "NOT NULL"
+        TEXT descripcion "NOT NULL"
+        VARCHAR_100 tipo_ticket "DEFAULT General"
+        TEXT observacion "NULL"
+        VARCHAR_100 reportado_por "NULL"
+        VARCHAR_100 area "NOT NULL"
+        VARCHAR_100 departamento "NOT NULL"
+        ENUM prioridad "baja, media, alta, critica"
+        INT usuario_id FK "NOT NULL"
+        INT asignado_a_id FK "NULL"
+        ENUM estado "pendiente, proceso, resuelto"
+        TEXT solucion_cierre "NULL"
+        INT cerrado_por_id FK "NULL"
+        DATETIME creado_en "NOT NULL"
+        DATETIME actualizado_en "NOT NULL"
+        DATETIME cerrado_en "NULL"
+    }
+
+    ticket_historial {
+        INT id PK "AUTO_INCREMENT"
+        INT ticket_id FK "NULL (ON DELETE SET NULL)"
+        INT usuario_id FK "NULL (ON DELETE SET NULL)"
+        ENUM accion "creado, actualizado, eliminado"
+        VARCHAR_100 campo "NULL"
+        TEXT valor_anterior "NULL"
+        TEXT valor_nuevo "NULL"
+        JSON detalle "NULL"
+        DATETIME creado_en "NOT NULL"
+    }
+
+    invitacion_usuario {
+        INT id PK "AUTO_INCREMENT"
+        VARCHAR_254 email "NOT NULL"
+        ENUM rol "admin, cliente"
+        VARCHAR_128 token UK "NOT NULL"
+        BOOLEAN usada "DEFAULT false"
+        INT invitado_por_id FK "NULL (ON DELETE SET NULL)"
+        DATETIME creada_en "NOT NULL"
+        DATETIME expira_en "NOT NULL"
+        DATETIME usada_en "NULL"
+        VARCHAR_45 creada_ip "NULL"
+    }
+
+    %% Componente tecnico independiente (sin relaciones FK con tablas de negocio)
+    schema_migrations {
+        VARCHAR_100 version PK "Control migraciones"
+        VARCHAR_255 filename "NOT NULL"
+        CHAR_64 checksum "SHA-256"
+        ENUM status "running, applied, failed"
+        TEXT error_message "NULL"
+        DATETIME applied_at "NOT NULL"
+        DATETIME updated_at "NOT NULL"
+    }
+
+    usuario ||--o{ ticket : "crea (usuario_id, RESTRICT)"
+    usuario |o--o{ ticket : "asignado a (asignado_a_id, SET NULL)"
+    usuario |o--o{ ticket : "cierra (cerrado_por_id, SET NULL)"
+    ticket |o--o{ ticket_historial : "registra (ticket_id, SET NULL)"
+    usuario |o--o{ ticket_historial : "ejecuta (usuario_id, SET NULL)"
+    usuario |o--o{ invitacion_usuario : "emite (invitado_por_id, SET NULL)"
+
+    %% Indices secundarios no unicos definitivos: 10 (ademas de PK y UK)
+    %% usuario: ix_usuario_rol
+    %% ticket: ix_ticket_usuario_id, ix_ticket_asignado_a_id, ix_ticket_cerrado_por_id, ix_ticket_creado_en, ix_ticket_estado_prioridad_creado
+    %% ticket_historial: ix_ticket_historial_ticket_id, ix_ticket_historial_usuario_id
+    %% invitacion_usuario: ix_invitacion_usuario_invitado_por_id, ix_invitacion_usuario_email_usada_expira

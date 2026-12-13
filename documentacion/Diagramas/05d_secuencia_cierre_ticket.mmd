@@ -1,0 +1,44 @@
+sequenceDiagram
+    actor A as Administrador
+    participant FE as Frontend (dashboard.js / Reportes)
+    participant API as TicketController
+    participant SVC as TicketService
+    participant DB as MySQL 8.4.13 (sp_cerrar_ticket + trigger)
+    participant MAIL as MailService (SMTP)
+    participant SSE as TicketEventBroker
+
+    A->>FE: Cambia estado a "resuelto"
+    FE-->>A: Abre dialogo para ingresar solucion_cierre
+    A->>FE: Confirma solucion aplicada
+    FE->>API: PUT /api/tickets/<id> {campos opcionales, estado: "resuelto", solucion_cierre}
+    API->>SVC: get_for_user(id, user)
+    alt Ticket no existe
+        SVC-->>API: Abort 404
+    else Ticket ya resuelto / sin permisos / sin solucion / >2000
+        SVC-->>API: PermissionError (403) o ValueError (400)
+    else Validacion Python OK (dialecto MySQL)
+        SVC->>SVC: Aplica campos previos (incluida prioridad)
+        SVC->>DB: db.session.flush()
+        SVC->>DB: CALL sp_cerrar_ticket(:id, :uid, :solucion, @p_cerrado_en)
+        Note over DB: SELECT ... FOR UPDATE (sin COMMIT interno)<br/>Dispara trg_ticket_before_update_inmutable (<=>)
+        alt Error MySQL 1644 en lista blanca
+            DB-->>SVC: SIGNAL 45000 (errno 1644 reconocido)
+            SVC->>DB: db.session.rollback()
+            SVC-->>API: PermissionError (403) o ValueError (400)
+        else Error != 1644 o 1644 no reconocido
+            DB-->>SVC: SQLAlchemyError (ej. 1213 deadlock / inesperado)
+            SVC->>DB: db.session.rollback()
+            SVC-->>API: Re-raise SQLAlchemyError -> HTTP 500
+        else Cierre ejecutado en transaccion
+            SVC->>DB: SELECT @p_cerrado_en
+            DB-->>SVC: cerrado_en (UTC)
+            SVC->>SVC: db.session.expire(ticket)
+            SVC->>DB: INSERT ticket_historial por cada campo cambiado
+            SVC->>DB: db.session.commit() (libera FOR UPDATE)
+            SVC->>SSE: publish("ticket_updated" / "ticket_status_changed")
+            SVC->>MAIL: send_ticket_status_change(owner_email, ticket, prev)
+            MAIL-->>SVC: sent (True/False)
+            SVC->>SSE: publish("activity", ticket_owner_notified)
+            API-->>FE: 200 ticket.to_dict()
+        end
+    end

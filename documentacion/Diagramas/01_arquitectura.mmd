@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph Client["Navegador del Usuario"]
+        UI["Interfaz Web (HTML / CSS / JS)\nlogin.html · register.html · dashboard.html\napi.js · ui.js · auth.js · register.js · dashboard.js"]
+    end
+
+    subgraph Docker["Docker Compose (Red interna)"]
+        subgraph FE["frontend_app (nginx:1.27-alpine)"]
+            NGX["Nginx :80 (Host :8081)\nArchivos estaticos + Proxy /api/"]
+        end
+
+        subgraph BE["backend_app (python:3.10)"]
+            FLASK["Flask :5000 (Host :5001)\nApplicationFactory (run_serialized + GET_LOCK)"]
+            CTRL["Controladores\nAuthController · TicketController"]
+            SVC["Servicios\nAuthService · TicketService · InvitationService\nMailService · TicketEventBroker\nSchemaService · MigrationService · DatabaseSeeder"]
+            ORM["Modelos SQLAlchemy\nUsuario · Ticket · TicketHistorial · InvitacionUsuario"]
+            SQL["Scripts SQL (/app/sql/)\n01_optimizar_indices · 02_procedimientos\n03_triggers (checksum SHA-256)"]
+            SWAG["Flasgger / Swagger UI\n/docs/ · /apispec.json"]
+        end
+
+        subgraph DB["mysql_db (mysql:8.4.13)"]
+            MYSQL["MySQL 8.4.13 :3306 (Host :3307)\nEsquema: soporte_db (10 indices sec. no unicos)"]
+            META["Control tecnico: schema_migrations\n(version, checksum, status, error_message)"]
+            SP_INT["SP integrados en backend\nsp_cerrar_ticket · sp_obtener_historial_ticket"]
+            SP_DB["SP solo en MySQL (sin consumo backend)\nsp_resumen_tickets"]
+            TRG["Triggers inmutabilidad (<=>)\ntrg_ticket_before_update_inmutable\ntrg_ticket_before_delete_inmutable"]
+            VOL[("Volumen: mysql_data")]
+        end
+
+        PMA["phpmyadmin_app (phpmyadmin:latest)\n:80 (Host :8080)"]
+    end
+
+    SMTP["Servidor SMTP Externo\n(MAIL_SERVER / MAIL_PORT)"]
+
+    UI -->|"HTTP :8081 / Fetch JSON"| NGX
+    UI <-->|"SSE /api/tickets/stream"| NGX
+    NGX -->|"proxy_pass http://backend:5000/api/"| CTRL
+    FLASK --> CTRL
+    FLASK --> SWAG
+    CTRL --> SVC
+    SVC --> ORM
+    SVC -->|"CALL sp_cerrar_ticket /\nsp_obtener_historial_ticket"| SP_INT
+    SVC -->|"Migraciones 001-003"| SQL
+    SQL -->|"DDL versionado"| META
+    ORM -->|"PyMySQL / SQLAlchemy"| MYSQL
+    MYSQL --- SP_INT
+    MYSQL --- SP_DB
+    MYSQL --- TRG
+    MYSQL --- VOL
+    PMA -->|"TCP :3306"| MYSQL
+    SVC -->|"SMTP TLS / SSL"| SMTP

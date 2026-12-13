@@ -1,0 +1,56 @@
+flowchart LR
+    INV["Usuario Invitado"]
+    CLI["Cliente"]
+    ADM["Administrador"]
+    SMTP["Servidor SMTP (Externo)"]
+
+    subgraph SYS["Sistema Gestion de Tickets / TicketFlow"]
+        UC1(("Validar invitacion"))
+        UC2(("Registrarse con token"))
+        UC3(("Iniciar sesion"))
+        UC4(("Cerrar sesion"))
+        UC5(("Actualizar perfil propio"))
+        UC6(("Crear ticket"))
+        UC7(("Consultar tickets propios"))
+        UC8(("Editar / eliminar ticket propio no resuelto"))
+        UC9(("Consultar historial de ticket"))
+        UC10(("Recibir eventos en tiempo real SSE"))
+        UC11(("Ver todos los tickets"))
+        UC12(("Cambiar prioridad, estado y cierre"))
+        UC13(("Asignar responsable via API"))
+        UC14(("Ver reportes y exportar XLS / PDF"))
+        UC15(("Invitar usuario"))
+        UC16(("Listar usuarios"))
+        UC17(("Revocar / reactivar acceso"))
+        UC18(("Restablecer contrasena"))
+    end
+
+    INV --> UC1
+    INV --> UC2
+    CLI --> UC3
+    CLI --> UC4
+    CLI --> UC5
+    CLI --> UC6
+    CLI --> UC7
+    CLI --> UC8
+    CLI --> UC9
+    CLI --> UC10
+
+    ADM --> UC3
+    ADM --> UC4
+    ADM --> UC5
+    ADM --> UC6
+    ADM --> UC9
+    ADM --> UC10
+    ADM --> UC11
+    ADM --> UC12
+    ADM --> UC13
+    ADM --> UC14
+    ADM --> UC15
+    ADM --> UC16
+    ADM --> UC17
+    ADM --> UC18
+
+    UC12 --> SMTP
+    UC15 --> SMTP
+    UC18 --> SMTP
