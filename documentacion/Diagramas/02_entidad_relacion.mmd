@@ -59,7 +59,7 @@ erDiagram
         VARCHAR_45 creada_ip "NULL"
     }
 
-    %% Componente tecnico independiente (sin relaciones FK con tablas de negocio)
+    %% Componente técnico de control de migraciones (sin FK de negocio)
     schema_migrations {
         VARCHAR_100 version PK "Control migraciones"
         VARCHAR_255 filename "NOT NULL"
@@ -70,12 +70,24 @@ erDiagram
         DATETIME updated_at "NOT NULL"
     }
 
+    password_reset_token {
+        INT id PK "AUTO_INCREMENT"
+        INT usuario_id FK "NOT NULL (ON DELETE CASCADE)"
+        CHAR_64 token_hash UK "SHA-256, NOT NULL"
+        BOOLEAN usado "DEFAULT false"
+        DATETIME creada_en "NOT NULL"
+        DATETIME expira_en "NOT NULL"
+        DATETIME usada_en "NULL"
+        VARCHAR_45 solicitada_ip "NULL"
+    }
+
     usuario ||--o{ ticket : "crea (usuario_id, RESTRICT)"
     usuario |o--o{ ticket : "asignado a (asignado_a_id, SET NULL)"
     usuario |o--o{ ticket : "cierra (cerrado_por_id, SET NULL)"
     ticket |o--o{ ticket_historial : "registra (ticket_id, SET NULL)"
     usuario |o--o{ ticket_historial : "ejecuta (usuario_id, SET NULL)"
     usuario |o--o{ invitacion_usuario : "emite (invitado_por_id, SET NULL)"
+    usuario ||--o{ password_reset_token : "solicita (usuario_id, CASCADE)"
 
     %% Indices secundarios no unicos definitivos: 10 (ademas de PK y UK)
     %% usuario: ix_usuario_rol
