@@ -1,6 +1,13 @@
 # Informe de Auditoría Técnica — Sistema Gestión de Tickets / TicketFlow
 
 - **Repositorio:** `https://github.com/latalerom/GESTION_TICKETS`
+- **Asignatura:** `Bases de Datos II`
+- **Integrantes:**
+  - `LUIS ALBERTO TALERO MARTÍNEZ`
+  - `MELIZA CRUZ MONTIEL`
+  - `DIEGO ALEXANDER SARRIA COLLAZOS`
+  - `SAMUEL ANDRES LOPEZ ANAYA`
+  - `ELTHON ADOLFO SALAS RAMOS`
 - **Rama verificada:** `mejora-bd-optimizacion-triggers-procedimientos`
 - **Commit base de origen (`main`):** `fe55c28e43bf2e5db7c688aa9ec9cd75647d1810` (`2026-10-28 02:16:38 -0500`, `change deploy for docker`)
 - **Commit de trabajo verificado:** `569e721f7ae159da426d2019938691f46aaf82a8`
