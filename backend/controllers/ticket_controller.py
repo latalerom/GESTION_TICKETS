@@ -2,7 +2,7 @@ from flask import Blueprint, Response, jsonify, request, session
 
 from services.auth_service import AuthService
 from services.ticket_event_broker import ticket_event_broker
-from services.ticket_service import TicketService
+from services.ticket_service import TicketService, _UNSET
 
 
 class TicketController:
@@ -286,7 +286,7 @@ class TicketController:
                 reportado_por=data.get("reportado_por"),
                 area=data.get("area"),
                 departamento=data.get("departamento"),
-                asignado_a_id=data.get("asignado_a_id"),
+                asignado_a_id=data["asignado_a_id"] if "asignado_a_id" in data else _UNSET,
                 solucion_cierre=data.get("solucion_cierre"),
             )
         except PermissionError as exc:

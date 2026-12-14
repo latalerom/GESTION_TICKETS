@@ -9,6 +9,9 @@ from services.mail_service import MailService
 from services.ticket_event_broker import ticket_event_broker
 
 
+_UNSET = object()
+
+
 class TicketService:
     VALID_ESTADOS = {"pendiente", "proceso", "resuelto"}
     VALID_PRIORIDADES = {"baja", "media", "alta", "critica"}
@@ -182,7 +185,7 @@ class TicketService:
         reportado_por=None,
         area=None,
         departamento=None,
-        asignado_a_id=None,
+        asignado_a_id=_UNSET,
         solucion_cierre=None,
     ):
         if ticket.estado == "resuelto":
@@ -244,21 +247,27 @@ class TicketService:
             self.track_change(changes, "departamento", ticket.departamento, departamento)
             ticket.departamento = departamento
 
-        if asignado_a_id is not None:
+        if asignado_a_id is not _UNSET:
             if not user.is_admin():
                 raise PermissionError("Solo un administrador puede asignar responsables")
 
-            try:
-                asignado_a_id = int(asignado_a_id)
-            except (TypeError, ValueError):
-                raise ValueError("Responsable invalido")
+            if asignado_a_id is None or (isinstance(asignado_a_id, str) and not asignado_a_id.strip()):
+                self.track_change(changes, "asignado_a_id", ticket.asignado_a_id, None)
+                ticket.asignado_a_id = None
+            else:
+                if isinstance(asignado_a_id, bool):
+                    raise ValueError("Responsable invalido")
+                try:
+                    asignado_a_id = int(asignado_a_id)
+                except (TypeError, ValueError):
+                    raise ValueError("Responsable invalido")
 
-            assignee = Usuario.query.get(asignado_a_id)
-            if assignee is None or not assignee.activo:
-                raise ValueError("Responsable invalido")
+                assignee = Usuario.query.get(asignado_a_id)
+                if assignee is None or not assignee.activo or not assignee.is_admin():
+                    raise ValueError("Responsable invalido: debe ser un administrador activo")
 
-            self.track_change(changes, "asignado_a_id", ticket.asignado_a_id, assignee.id)
-            ticket.asignado_a_id = assignee.id
+                self.track_change(changes, "asignado_a_id", ticket.asignado_a_id, assignee.id)
+                ticket.asignado_a_id = assignee.id
 
         if prioridad is not None:
             if not user.is_admin():

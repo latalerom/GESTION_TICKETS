@@ -17,6 +17,7 @@ ORDERED_MIGRATIONS = (
     ("002_procedimientos_almacenados", "02_procedimientos_almacenados.sql"),
     ("003_triggers_inmutabilidad", "03_triggers.sql"),
     ("004_vistas_consulta", "06_vistas.sql"),
+    ("005_recuperacion_contrasena", "07_recuperacion_contrasena.sql"),
 )
 
 MIGRATION_LOCK_NAME = "ticketflow_schema_migrations"

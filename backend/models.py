@@ -209,3 +209,29 @@ class InvitacionUsuario(db.Model):
             "creada_en": self.creada_en.isoformat(),
             "expira_en": self.expira_en.isoformat(),
         }
+
+
+class PasswordResetToken(db.Model):
+    __tablename__ = "password_reset_token"
+    __table_args__ = (
+        CheckConstraint("expira_en > creada_en", name="chk_password_reset_token_expira_despues_creada"),
+        CheckConstraint("usado = false OR usada_en IS NOT NULL", name="chk_password_reset_token_usado_con_fecha"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuario.id", onupdate="CASCADE", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    usuario = db.relationship("Usuario")
+    token_hash = db.Column(db.String(64), unique=True, nullable=False)
+    usado = db.Column(db.Boolean, nullable=False, default=False)
+    creada_en = db.Column(db.DateTime, nullable=False)
+    expira_en = db.Column(db.DateTime, nullable=False, index=True)
+    usada_en = db.Column(db.DateTime)
+    solicitada_ip = db.Column(db.String(45))
+
+    def is_available(self, now):
+        return not self.usado and self.expira_en >= now

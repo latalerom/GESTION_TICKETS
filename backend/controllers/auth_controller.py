@@ -1,15 +1,18 @@
-from flask import Blueprint, jsonify, request, session
+import ipaddress
+from flask import Blueprint, current_app, jsonify, request, session
 
 from services.auth_service import AuthService
 from services.invitation_service import InvitationService
+from services.password_reset_service import PasswordResetService, RateLimitError
 from services.ticket_event_broker import ticket_event_broker
 from models import db
 
 
 class AuthController:
-    def __init__(self, auth_service=None, invitation_service=None):
+    def __init__(self, auth_service=None, invitation_service=None, password_reset_service=None):
         self.auth_service = auth_service or AuthService()
         self.invitation_service = invitation_service or InvitationService()
+        self.password_reset_service = password_reset_service or PasswordResetService()
         self.blueprint = Blueprint("auth", __name__, url_prefix="/api")
         self.register_routes()
 
@@ -24,6 +27,9 @@ class AuthController:
         self.blueprint.add_url_rule("/invitations", view_func=self.create_invitation, methods=["POST"])
         self.blueprint.add_url_rule("/invitations/<token>", view_func=self.get_invitation, methods=["GET"])
         self.blueprint.add_url_rule("/register", view_func=self.register_user, methods=["POST"])
+        self.blueprint.add_url_rule("/password-reset/request", view_func=self.request_password_reset, methods=["POST"])
+        self.blueprint.add_url_rule("/password-reset/<token>", view_func=self.validate_password_reset, methods=["GET"])
+        self.blueprint.add_url_rule("/password-reset/confirm", view_func=self.confirm_password_reset, methods=["POST"])
 
     def current_user(self):
         user = self.auth_service.get_user_by_id(session.get("user_id"))
@@ -402,6 +408,84 @@ class AuthController:
             "message": "Registro completado correctamente",
             "user": user.to_dict(),
         }), 201
+
+    def _is_trusted_proxy(self, remote_addr):
+        raw = (current_app.config.get("TRUSTED_PROXY_IPS") or "").strip()
+        if not raw or not remote_addr:
+            return False
+        try:
+            remote_ip = ipaddress.ip_address(remote_addr)
+        except ValueError:
+            return False
+        for entry in raw.split(","):
+            candidate = entry.strip()
+            if not candidate:
+                continue
+            try:
+                if "/" in candidate:
+                    if remote_ip in ipaddress.ip_network(candidate, strict=False):
+                        return True
+                elif remote_ip == ipaddress.ip_address(candidate):
+                    return True
+            except ValueError:
+                continue
+        return False
+
+    def _client_ip(self):
+        remote_addr = (request.remote_addr or "").strip()
+        if self._is_trusted_proxy(remote_addr):
+            real_ip = (request.headers.get("X-Real-IP") or "").strip()
+            if real_ip:
+                try:
+                    ipaddress.ip_address(real_ip)
+                    return real_ip
+                except ValueError:
+                    pass
+        return remote_addr or "unknown"
+
+    def request_password_reset(self):
+        data = request.get_json(silent=True) or {}
+        try:
+            self.password_reset_service.request_reset(
+                email=data.get("email"),
+                client_ip=self._client_ip(),
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        except RateLimitError as exc:
+            return jsonify({"error": str(exc)}), 429
+
+        return jsonify({
+            "message": "Si el correo esta registrado y activo, recibiras un enlace para restablecer tu contrasena.",
+        }), 200
+
+    def validate_password_reset(self, token):
+        record = self.password_reset_service.validate_token(token)
+        if record is None:
+            return jsonify({
+                "valid": False,
+                "error": "El enlace de recuperacion es invalido o ha expirado",
+            }), 400
+
+        return jsonify({
+            "valid": True,
+            "expires_at": record.expira_en.isoformat(),
+        }), 200
+
+    def confirm_password_reset(self):
+        data = request.get_json(silent=True) or {}
+        try:
+            self.password_reset_service.confirm_reset(
+                raw_token=data.get("token"),
+                password=data.get("password"),
+                confirm_password=data.get("confirm_password"),
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+        return jsonify({
+            "message": "Contrasena actualizada correctamente. Ya puedes iniciar sesion.",
+        }), 200
 
 
 auth_bp = AuthController().blueprint

@@ -108,6 +108,60 @@ class MailService:
 
         return self.send(email, subject, body, html)
 
+    def send_password_reset_link(self, email, link, expires_minutes=30):
+        subject = "Recuperacion de contrasena — TicketFlow"
+        body = (
+            "Hola,\n\n"
+            "Recibimos una solicitud para restablecer tu contrasena en TicketFlow.\n"
+            f"Abre el siguiente enlace para crear una nueva contrasena (valido por {expires_minutes} minutos):\n"
+            f"{link}\n\n"
+            "Si no solicitaste este cambio, puedes ignorar este mensaje. Tu contrasena actual seguira vigente."
+        )
+        safe_link = escape(link, quote=True)
+        html = f"""\
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperacion de contrasena</title>
+</head>
+<body style="margin:0; padding:0; background:#F8FAFC; color:#1F2937; font-family:Arial, Helvetica, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F8FAFC; margin:0; padding:32px 14px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:590px; background:#FFFFFF; border:1px solid #E5E7EB; border-radius:10px; overflow:hidden;">
+                    <tr>
+                        <td style="background:#005F73; padding:24px 26px; color:#FFFFFF;">
+                            <strong style="display:block; font-size:18px;">TicketFlow</strong>
+                            <span style="display:block; margin-top:3px; color:#E6F7F7; font-size:13px;">Recuperacion de acceso</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:28px 26px 12px;">
+                            <h1 style="margin:0 0 12px; color:#1F2937; font-size:24px; font-weight:800;">Restablece tu contrasena</h1>
+                            <p style="margin:0; color:#6B7280; font-size:15px; line-height:1.55;">Usa el siguiente boton para definir una nueva contrasena. Este enlace es de un solo uso y vence en {expires_minutes} minutos.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center" style="padding:20px 26px;">
+                            <a href="{safe_link}" style="display:inline-block; border-radius:8px; background:#00B8B4; color:#FFFFFF; font-size:15px; font-weight:800; padding:14px 22px; text-decoration:none;">Restablecer contrasena</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:0 26px 24px; color:#6B7280; font-size:12px; word-break:break-all;">
+                            Si el boton no abre, copia este enlace:<br>{safe_link}
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+"""
+        return self.send(email, subject, body, html)
+
     def password_reset_html(self, temporary_password):
         safe_password = escape(temporary_password)
 

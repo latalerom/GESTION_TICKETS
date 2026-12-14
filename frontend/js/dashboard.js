@@ -272,9 +272,11 @@ function renderTableHead() {
 }
 
 function ticketActions(ticket) {
+    const historyBtn = `<button class="button secondary" data-action="history" data-id="${ticket.id}">Ver historial</button>`;
     if (isTicketResolved(ticket)) {
         return `
             <div class="row-actions">
+                ${historyBtn}
                 <span class="locked-note">Cerrado</span>
             </div>
         `;
@@ -282,6 +284,7 @@ function ticketActions(ticket) {
 
     return `
         <div class="row-actions">
+            ${historyBtn}
             <button class="button secondary" data-action="edit" data-id="${ticket.id}">Editar</button>
             <button class="button danger" data-action="delete" data-id="${ticket.id}">Eliminar</button>
         </div>
@@ -311,7 +314,7 @@ function renderTickets(tickets, emptyMessage = "No hay tickets registrados.") {
 
     ticketsBody.innerHTML = tickets.map((ticket) => `
         <tr>
-            <td data-label="Caso"><strong>#${ticket.id}</strong></td>
+            <td data-label="Caso"><strong>#${ticket.id}</strong><br><span class="muted">Responsable: ${escapeHtml(ticket.asignado_a || "Sin asignar")}</span></td>
             <td data-label="Tipo">${escapeHtml(ticket.tipo_ticket || "General")}</td>
             <td data-label="Area">${escapeHtml(ticket.departamento || "-")}<br><span class="muted">${escapeHtml(ticket.area || "-")}</span></td>
             ${currentUser?.rol === "admin" ? `<td data-label="Reportado por">${escapeHtml(ticket.reportado_por || ticket.usuario || "Sin usuario")}</td>` : ""}
@@ -388,13 +391,27 @@ function renderReports(tickets, emptyMessage = "No hay reportes disponibles.") {
     }
 
     if (tickets.length === 0) {
-        reportsBody.innerHTML = `<tr><td colspan="7">${emptyMessage}</td></tr>`;
+        reportsBody.innerHTML = `<tr><td colspan="8">${emptyMessage}</td></tr>`;
         return;
     }
+
+    const assignableAdmins = usersCache.filter((u) => u.rol === "admin" && u.activo);
 
     reportsBody.innerHTML = tickets.map((ticket) => {
         const locked = isTicketResolved(ticket);
         const lockedText = locked ? `<small class="locked-note">Bloqueado por cierre</small>` : "";
+        const assigneeLabel = escapeHtml(ticket.asignado_a || "Sin asignar");
+        const assigneeControl = locked
+            ? `<span class="muted">${assigneeLabel}</span>`
+            : `
+                <span class="muted">${assigneeLabel}</span>
+                <select data-report-action="assignee" data-id="${ticket.id}" aria-label="Responsable del ticket #${ticket.id}">
+                    <option value="" ${ticket.asignado_a_id == null ? "selected" : ""}>Sin asignar</option>
+                    ${assignableAdmins.map((admin) => `
+                        <option value="${admin.id}" ${Number(ticket.asignado_a_id) === Number(admin.id) ? "selected" : ""}>${escapeHtml(admin.nombre || admin.email)}</option>
+                    `).join("")}
+                </select>
+            `;
         const priorityControl = locked
             ? priorityBadge(ticket.prioridad)
             : `
@@ -421,6 +438,7 @@ function renderReports(tickets, emptyMessage = "No hay reportes disponibles.") {
                 <td data-label="Caso">
                     <strong>#${ticket.id}</strong>
                     ${lockedText}
+                    <button class="button secondary" type="button" data-action="history" data-id="${ticket.id}" style="margin-top:4px;">Ver historial</button>
                 </td>
                 <td data-label="Tipo">
                     ${clippedText(ticket.tipo_ticket || "General")}
@@ -428,6 +446,11 @@ function renderReports(tickets, emptyMessage = "No hay reportes disponibles.") {
                 <td data-label="Area">${clippedText(ticket.area || "-")}</td>
                 <td data-label="Detalle">${clippedText(ticket.observacion || ticket.descripcion || "-")}</td>
                 <td data-label="Reportado por">${clippedText(ticket.reportado_por || ticket.usuario || "-")}</td>
+                <td data-label="Responsable">
+                    <div class="report-control">
+                        ${assigneeControl}
+                    </div>
+                </td>
                 <td data-label="Prioridad">
                     <div class="report-control">
                         ${priorityControl}
@@ -512,6 +535,7 @@ async function loadUsers() {
         const result = await api.listUsers();
         usersCache = result.users || [];
         renderUsers(usersCache);
+        renderFilteredReports();
     } catch (error) {
         usersBody.innerHTML = `<tr><td colspan="5">No se pudieron cargar los usuarios.</td></tr>`;
         showMessage(error.message, "error");
@@ -947,6 +971,11 @@ ticketsBody.addEventListener("click", async (event) => {
         return;
     }
 
+    if (button.dataset.action === "history") {
+        await openTicketHistoryModal(ticket);
+        return;
+    }
+
     if (isTicketResolved(ticket)) {
         showMessage("El ticket ya esta resuelto y no puede modificarse.", "error");
         return;
@@ -994,9 +1023,14 @@ reportsBody.addEventListener("change", async (event) => {
         return;
     }
 
-    const payload = select.dataset.reportAction === "priority"
-        ? { prioridad: select.value }
-        : { estado: select.value };
+    let payload;
+    if (select.dataset.reportAction === "priority") {
+        payload = { prioridad: select.value };
+    } else if (select.dataset.reportAction === "assignee") {
+        payload = { asignado_a_id: select.value ? Number(select.value) : null };
+    } else {
+        payload = { estado: select.value };
+    }
 
     if (payload.estado === "resuelto") {
         const solution = await ui.textareaPrompt({
@@ -1022,6 +1056,101 @@ reportsBody.addEventListener("change", async (event) => {
         await loadTickets();
     } catch (error) {
         showMessage(error.message, "error");
+        renderFilteredReports();
+    }
+});
+
+function formatHistoryDetail(item) {
+    if (!item.detalle) {
+        return "";
+    }
+    if (typeof item.detalle === "string") {
+        return escapeHtml(item.detalle);
+    }
+    if (typeof item.detalle === "object") {
+        const entries = Object.entries(item.detalle)
+            .filter(([, v]) => v !== null && v !== undefined && v !== "")
+            .map(([k, v]) => `${escapeHtml(k)}: ${escapeHtml(typeof v === "object" ? JSON.stringify(v) : String(v))}`);
+        return entries.join(" · ");
+    }
+    return "";
+}
+
+async function openTicketHistoryModal(ticket) {
+    const overlay = document.createElement("div");
+    overlay.className = "dialog-overlay";
+    overlay.innerHTML = `
+        <section class="dialog history-dialog" role="dialog" aria-modal="true" aria-labelledby="history-dialog-title">
+            <h2 id="history-dialog-title">Historial del ticket #${ticket.id}</h2>
+            <p class="muted">${escapeHtml(ticket.titulo || "")} · Responsable actual: <strong>${escapeHtml(ticket.asignado_a || "Sin asignar")}</strong></p>
+            <div id="history-modal-body" class="history-list">
+                <p class="muted">Cargando historial...</p>
+            </div>
+            <div class="dialog-actions">
+                <button class="button primary" type="button" data-dialog="close">Cerrar</button>
+            </div>
+        </section>
+    `;
+
+    const close = () => {
+        overlay.classList.add("dialog-leaving");
+        window.setTimeout(() => overlay.remove(), 160);
+    };
+
+    overlay.querySelector('[data-dialog="close"]').addEventListener("click", close);
+    overlay.addEventListener("click", (event) => {
+        if (event.target === overlay) {
+            close();
+        }
+    });
+    document.body.appendChild(overlay);
+
+    const body = overlay.querySelector("#history-modal-body");
+    try {
+        const data = await api.getTicketHistory(ticket.id);
+        const rawList = Array.isArray(data) ? data : (data.history || []);
+        const items = [...rawList].sort((a, b) => a.id - b.id);
+        if (items.length === 0) {
+            body.innerHTML = `<p class="muted">No hay registros en el historial para este ticket.</p>`;
+            return;
+        }
+
+        body.innerHTML = items.map((item) => {
+            const actor = escapeHtml(item.usuario || "Sistema / usuario no disponible");
+            const dateText = escapeHtml(formatDate(item.creado_en));
+            const actionText = escapeHtml(item.accion || "actualizado");
+            const fieldText = item.campo ? `Campo: <strong>${escapeHtml(item.campo)}</strong>` : "Evento general";
+            const valuesText = (item.valor_anterior !== null && item.valor_anterior !== undefined) || (item.valor_nuevo !== null && item.valor_nuevo !== undefined)
+                ? `<div class="history-item-meta">Anterior: <code>${escapeHtml(item.valor_anterior ?? "Sin valor")}</code> → Nuevo: <code>${escapeHtml(item.valor_nuevo ?? "Sin valor")}</code></div>`
+                : "";
+            const detailText = formatHistoryDetail(item);
+            const detailHtml = detailText ? `<div class="history-item-detail">${detailText}</div>` : "";
+
+            return `
+                <article class="history-item">
+                    <div class="history-item-head">
+                        <strong>${actionText.toUpperCase()} · ${fieldText}</strong>
+                        <span class="muted">${dateText}</span>
+                    </div>
+                    <div class="history-item-meta">Usuario: ${actor}</div>
+                    ${valuesText}
+                    ${detailHtml}
+                </article>
+            `;
+        }).join("");
+    } catch (error) {
+        body.innerHTML = `<p class="muted">${escapeHtml(error.message || "No se pudo cargar el historial del ticket.")}</p>`;
+    }
+}
+
+reportsBody.addEventListener("click", async (event) => {
+    const button = event.target.closest('button[data-action="history"]');
+    if (!button) {
+        return;
+    }
+    const ticket = ticketsCache.find((item) => item.id === Number(button.dataset.id));
+    if (ticket) {
+        await openTicketHistoryModal(ticket);
     }
 });
 
