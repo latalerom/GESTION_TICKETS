@@ -1,14 +1,12 @@
 # Informe de Auditoría Técnica — Sistema Gestión de Tickets / TicketFlow
 
 - **Repositorio:** `https://github.com/latalerom/GESTION_TICKETS`
-- **Rama verificada:** `main`
-- **Commit verificado:** `fe55c28e43bf2e5db7c688aa9ec9cd75647d1810`
-- **Fecha del commit:** `2026-10-28 02:16:38 -0500`
-- **Mensaje del commit:** `change deploy for docker`
-- **Fecha de auditoría:** `2026-12-12`
-- **Estado del árbol de trabajo:** limpio al iniciar la auditoría (`git status --short` sin modificaciones).
+- **Rama verificada:** `mejora-bd-optimizacion-triggers-procedimientos`
+- **Commit base de origen (`main`):** `fe55c28e43bf2e5db7c688aa9ec9cd75647d1810` (`2026-10-28 02:16:38 -0500`, `change deploy for docker`)
+- **Commit de trabajo verificado:** `569e721f7ae159da426d2019938691f46aaf82a8`
+- **Fecha de actualización del informe:** `2026-12-14`
 
-> **Alcance y principio de fidelidad:** Este informe y los manuales asociados documentan únicamente el código, configuración y documentación presentes en el commit indicado. No se modificó ningún archivo fuente, de configuración ni dependencia del proyecto.
+> **Alcance y principio de fidelidad:** Este informe documenta el estado real del código, esquema SQL, scripts de respaldo, pruebas automatizadas y diagramas presentes en la rama `mejora-bd-optimizacion-triggers-procedimientos` al commit indicado. No se inventan métricas ni funcionalidades no implementadas.
 
 ---
 
@@ -37,6 +35,7 @@
 - `backend/services/database_seeder.py`
 - `backend/services/invitation_service.py`
 - `backend/services/mail_service.py`
+- `backend/services/migration_service.py`
 - `backend/services/schema_service.py`
 - `backend/services/ticket_event_broker.py`
 - `backend/services/ticket_service.py`
@@ -53,6 +52,19 @@
 - `frontend/css/styles.css`
 - `frontend/image/ATTRIBUTION.md`
 - `frontend/js/api.js`, `auth.js`, `register.js`, `ui.js`, `dashboard.js`
+
+### Base de datos, pruebas y operación (`sql/`, `tests/`, `scripts/`)
+- `sql/01_optimizar_indices.sql`, `sql/01b_revertir_indices.sql`
+- `sql/02_procedimientos_almacenados.sql`
+- `sql/03_triggers.sql`
+- `sql/04_verificacion_y_pruebas.sql`
+- `sql/05_datos_prueba_bench.sql`
+- `sql/06_vistas.sql`
+- `sql/README_RECUPERACION_MIGRACIONES.md`
+- `tests/test_ticket_flow_integration.py`
+- `scripts/backup_db.ps1`, `scripts/backup_db.sh`
+- `scripts/restore_db.ps1`, `scripts/restore_db.sh`
+- `scripts/verify_restore.sql`, `scripts/README_RESPALDO_RESTAURACION.md`
 
 ---
 
@@ -76,8 +88,13 @@
 | Notificaciones por correo SMTP | Implementada, pero sin evidencia suficiente de funcionamiento en ejecución | `MailService` (`send_invitation`, `send_password_reset`, `send_ticket_status_change`) | Depende de variables `MAIL_*`. Si `MAIL_SERVER` no está definido, retorna `False` sin lanzar excepción. |
 | Documentación Swagger UI | Implementada, parcialmente incompleta | `backend/swagger/swagger_config.py`, `/docs/`, `/apispec.json` | Faltan docstrings en `/api/users`, `/api/users/<id>/access`, `/api/users/<id>/reset-password`, y `PUT /api/profile` está incompleto. |
 | Páginas legales y tema claro/oscuro/sistema | Implementada | `cookies.html`, `privacidad.html`, `reembolso.html`, `terminos.html`, `ui.js` | Incluye aviso de cookies y selector de tema persistido en `localStorage`. |
-| Pruebas automatizadas | Fuera de alcance | No existen carpetas ni archivos de pruebas (`tests/`, `pytest`, `unittest`) | Ninguna prueba automatizada presente en el repositorio. |
-| Respaldo y restauración de BD | Fuera de alcance | No existen scripts de backup/restore | Solo existe persistencia mediante volumen Docker `mysql_data`. |
+| Pruebas automatizadas | Implementada y verificada | `tests/test_ticket_flow_integration.py` | **18/18** pruebas HTTP/transaccionales ejecutadas sobre `mysql:8.4.13` (cierre atómico, concurrencia, rollback, errores `1644`/infraestructura e historial). |
+| Respaldo y restauración de BD | Implementada y verificada | `scripts/backup_db.*`, `scripts/restore_db.*`, `scripts/verify_restore.sql` | **10/10** escenarios aprobados en `mysql:8.4.13`: bloqueo `GET_LOCK('ticketflow_schema_migrations')`, `.sha256`, rechazo de `soporte_db` y validación determinista en `soporte_db_restore_test`. |
+| Migraciones versionadas (`001`–`004`) | Implementada y verificada | `backend/services/migration_service.py`, `schema_migrations` | Ejecución serializada con `GET_LOCK`, control de checksums SHA-256 y estados `running`/`applied`/`failed`. |
+| Optimización de índices | Implementada y verificada | `sql/01_optimizar_indices.sql`, `sql/01b_revertir_indices.sql` | Reducción de **19 a 10 índices secundarios no únicos** (manteniendo PK y UK). |
+| Procedimientos almacenados (3) | Implementada (2 integrados, 1 instalado) | `sql/02_procedimientos_almacenados.sql`, `TicketService` | `sp_cerrar_ticket` y `sp_obtener_historial_ticket` integrados en `TicketService`; `sp_resumen_tickets` instalado en MySQL sin consumo actual desde el backend. |
+| Triggers de inmutabilidad (2) | Implementada y verificada | `sql/03_triggers.sql` | `trg_ticket_before_update_inmutable` y `trg_ticket_before_delete_inmutable` con comparaciones `<=>` para `NULL` y respaldo de metadatos heredados. |
+| Vistas SQL de consulta (2) | Implementada y verificada | `sql/06_vistas.sql` (migración `004_vistas_consulta`) | `vw_resumen_tickets` y `vw_historial_tickets` con `SQL SECURITY INVOKER` sin exponer contraseñas, correos ni fotos. |
 
 ---
 
@@ -102,12 +119,16 @@
 13. **Credenciales/ejemplos sensibles:** `SwaggerConfig` y `.env.example` contienen contraseñas de ejemplo y `README.md` documenta credenciales demo; estos valores no se reproducen como credenciales reales en los manuales.
 14. **Exportación de `departamento` fijo en frontend:** en `dashboard.js`, `resetForm()` y el submit fijan `departamento.value = "Oficina"` (campo oculto) y generan `titulo` automático si está vacío (`Caso de ${selectedArea}`).
 15. **Funciones/referencias huérfanas en `dashboard.js`:** declara referencias DOM (`selectedTicketPath`, `departmentTree`, `ticketDetails`, `createCounter`) que no existen en `dashboard.html`, y una función `renderDepartmentTree()` vacía.
+16. **Conexión del backend a MySQL mediante `root`:** en `docker-compose.yml`, el servicio `backend` sigue conectándose con `DB_USER=root` y `MYSQL_ROOT_PASSWORD`, sin separación de un usuario de aplicación con mínimos privilegios (pendiente para una fase posterior).
 
 ---
 
 ## 4. Pruebas y verificaciones realmente ejecutadas
 
-- **Verificación de Git:** `git branch -a`, `git log -n 5`, `git status --short` — confirmó rama `main`, commit `fe55c28e43bf2e5db7c688aa9ec9cd75647d1810`, árbol limpio.
-- **Análisis sintáctico AST (Python):** todos los archivos `backend/**/*.py` (16 archivos) fueron parseados con `ast.parse()` con **0 errores de sintaxis**.
-- **Inventario estático automatizado:** extracción y contraste de rutas `add_url_rule`, variables de entorno `os.environ.get` / `docker-compose.yml`, clases y métodos.
-- **No ejecutado en esta sesión:** no se levantaron contenedores Docker (`docker ps` falló por falta de acceso al daemon Docker en el entorno de ejecución), no se ejecutaron llamadas HTTP en vivo, no se probaron flujos SMTP ni se tomaron capturas de pantalla reales de la interfaz. Por ello, los espacios de captura en el Manual de Usuario se dejan claramente identificados para inserción posterior.
+- **Verificación de Git:** rama `mejora-bd-optimizacion-triggers-procedimientos`, commit `569e721f7ae159da426d2019938691f46aaf82a8`; rama `main` intacta en `fe55c28e43bf2e5db7c688aa9ec9cd75647d1810`.
+- **Análisis sintáctico AST (Python):** todos los archivos `backend/**/*.py` fueron parseados con `ast.parse()` con **0 errores de sintaxis**.
+- **Pruebas de integración backend + MySQL 8.4.13 (`tests/test_ticket_flow_integration.py`):** **18/18 pruebas aprobadas** contra `mysql:8.4.13` en contenedor Docker aislado (cierre atómico con `sp_cerrar_ticket`, concurrencia con `FOR UPDATE`, rollback ante errores `1644` e infraestructura, historial con `sp_obtener_historial_ticket`, `usuario_id = NULL` y respaldo ORM).
+- **Pruebas de migraciones (`001`–`004`):** verificadas en `mysql:8.4.13` (instalación limpia, actualización persistente, reinicios idempotentes, bloqueo concurrente con `GET_LOCK`, detección de checksum alterado, recuperación tras fallo parcial y creación de vistas `vw_resumen_tickets` / `vw_historial_tickets`).
+- **Benchmark sintético (`sql/05_datos_prueba_bench.sql`):** ejecutado con **2.000 tickets y 300 invitaciones**. Redujo los índices secundarios no únicos de **19 a 10**; varias consultas conservaron sus planes de ejecución y algunas presentaron tiempos ligeramente superiores en ese volumen sintético, por lo que no se afirman mejoras globales de latencia sin un volumen productivo mayor.
+- **Pruebas de respaldo y restauración aislada (`scripts/`):** **10/10 escenarios aprobados** en `mysql:8.4.13` (`.ps1` en PowerShell y `.sh` en Git Bash): bloqueo `GET_LOCK`, verificación `.sha256`, rechazo de `soporte_db`, restauración en `soporte_db_restore_test`, validación determinista con `verify_restore.sql` e independencia entre bases.
+- **No ejecutado en esta fase:** no se tomaron capturas de pantalla de la interfaz web en el Manual de Usuario.
