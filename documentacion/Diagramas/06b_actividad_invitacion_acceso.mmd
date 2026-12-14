@@ -1,0 +1,25 @@
+flowchart TD
+    Start((Inicio)) --> Action{"Accion administrativa"}
+    Action -->|"Invitar usuario"| Inv["POST /api/invitations\n(validar email, rol y duplicado)"]
+    Inv --> Token["Generar token (vigencia 24h)\ny guardar en invitacion_usuario"]
+    Token --> Mail["Intentar envio SMTP"]
+    Mail --> Link["Devolver registration_link\n(si falla SMTP, compartir manual)"]
+    Link --> Valid{"¿Token vigente y no usado?"}
+    Valid -->|"No"| Reject["Error 404 / 400"]
+    Reject --> End((Fin))
+    Valid -->|"Si"| Reg["Usuario completa registro y acepta politicas\n(password >= 8 chars, letras y numeros)"]
+    Reg --> Active["Crear Usuario activo, marcar usada=true\ne iniciar sesion"]
+    Active --> End
+
+    Action -->|"Revocar / reactivar acceso"| Guard{"¿Es su propia cuenta o\nunico admin activo?"}
+    Guard -->|"Si"| ErrG["Error 400: operacion bloqueada"]
+    ErrG --> End
+    Guard -->|"No"| Toggle["Actualizar usuario.activo\ny emitir evento SSE"]
+    Toggle --> End
+
+    Action -->|"Restablecer contrasena"| Reset["Generar clave temporal\ny enviar por SMTP"]
+    Reset --> Sent{"¿SMTP envio el correo?"}
+    Sent -->|"No"| Rollback["Rollback + Error 503"]
+    Rollback --> End
+    Sent -->|"Si"| Commit["Guardar hash y emitir SSE"]
+    Commit --> End

@@ -25,7 +25,7 @@ class Usuario(db.Model):
     email = db.Column(db.String(254), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
     rol = db.Column(USER_ROLE, nullable=False, default="cliente", index=True)
-    activo = db.Column(db.Boolean, nullable=False, default=True, index=True)
+    activo = db.Column(db.Boolean, nullable=False, default=True)
     telefono = db.Column(db.String(30))
     cargo = db.Column(db.String(100))
     bio = db.Column(db.Text)
@@ -52,9 +52,7 @@ class Usuario(db.Model):
 
 class Ticket(db.Model):
     __table_args__ = (
-        db.Index("ix_ticket_usuario_estado", "usuario_id", "estado"),
         db.Index("ix_ticket_estado_prioridad_creado", "estado", "prioridad", "creado_en"),
-        db.Index("ix_ticket_asignado_estado", "asignado_a_id", "estado"),
         CheckConstraint("TRIM(titulo) <> ''", name="chk_ticket_titulo_not_empty"),
         CheckConstraint("TRIM(descripcion) <> ''", name="chk_ticket_descripcion_not_empty"),
         CheckConstraint("TRIM(tipo_ticket) <> ''", name="chk_ticket_tipo_not_empty"),
@@ -76,14 +74,27 @@ class Ticket(db.Model):
     reportado_por = db.Column(db.String(100))
     area = db.Column(db.String(100), nullable=False)
     departamento = db.Column(db.String(100), nullable=False)
-    prioridad = db.Column(TICKET_PRIORITY, nullable=False, default="media", index=True)
-    usuario_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), nullable=False, index=True)
+    prioridad = db.Column(TICKET_PRIORITY, nullable=False, default="media")
+    usuario_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuario.id", onupdate="CASCADE", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
     usuario = db.relationship("Usuario", foreign_keys=[usuario_id])
-    asignado_a_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), index=True)
+    asignado_a_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuario.id", onupdate="CASCADE", ondelete="SET NULL"),
+        index=True,
+    )
     asignado_a = db.relationship("Usuario", foreign_keys=[asignado_a_id])
-    estado = db.Column(TICKET_STATUS, nullable=False, default="pendiente", index=True)
+    estado = db.Column(TICKET_STATUS, nullable=False, default="pendiente")
     solucion_cierre = db.Column(db.Text)
-    cerrado_por_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), index=True)
+    cerrado_por_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuario.id", onupdate="CASCADE", ondelete="SET NULL"),
+        index=True,
+    )
     cerrado_por = db.relationship("Usuario", foreign_keys=[cerrado_por_id])
     creado_en = db.Column(db.DateTime, nullable=False, server_default=func.now(), index=True)
     actualizado_en = db.Column(db.DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
@@ -125,14 +136,22 @@ class TicketHistorial(db.Model):
     )
 
     id = db.Column(db.Integer, primary_key=True)
-    ticket_id = db.Column(db.Integer, db.ForeignKey("ticket.id", ondelete="SET NULL"), index=True)
-    usuario_id = db.Column(db.Integer, db.ForeignKey("usuario.id", ondelete="SET NULL"), index=True)
-    accion = db.Column(HISTORY_ACTION, nullable=False, index=True)
+    ticket_id = db.Column(
+        db.Integer,
+        db.ForeignKey("ticket.id", onupdate="CASCADE", ondelete="SET NULL"),
+        index=True,
+    )
+    usuario_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuario.id", onupdate="CASCADE", ondelete="SET NULL"),
+        index=True,
+    )
+    accion = db.Column(HISTORY_ACTION, nullable=False)
     campo = db.Column(db.String(100))
     valor_anterior = db.Column(db.Text)
     valor_nuevo = db.Column(db.Text)
     detalle = db.Column(db.JSON)
-    creado_en = db.Column(db.DateTime, nullable=False, server_default=func.now(), index=True)
+    creado_en = db.Column(db.DateTime, nullable=False, server_default=func.now())
 
     ticket = db.relationship("Ticket")
     usuario = db.relationship("Usuario")
@@ -162,14 +181,18 @@ class InvitacionUsuario(db.Model):
     )
 
     id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(254), nullable=False, index=True)
+    email = db.Column(db.String(254), nullable=False)
     rol = db.Column(USER_ROLE, nullable=False, default="cliente")
     token = db.Column(db.String(128), unique=True, nullable=False)
     usada = db.Column(db.Boolean, nullable=False, default=False)
-    invitado_por_id = db.Column(db.Integer, db.ForeignKey("usuario.id"), index=True)
+    invitado_por_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuario.id", onupdate="CASCADE", ondelete="SET NULL"),
+        index=True,
+    )
     invitado_por = db.relationship("Usuario")
     creada_en = db.Column(db.DateTime, nullable=False)
-    expira_en = db.Column(db.DateTime, nullable=False, index=True)
+    expira_en = db.Column(db.DateTime, nullable=False)
     usada_en = db.Column(db.DateTime)
     creada_ip = db.Column(db.String(45))
 
@@ -186,3 +209,29 @@ class InvitacionUsuario(db.Model):
             "creada_en": self.creada_en.isoformat(),
             "expira_en": self.expira_en.isoformat(),
         }
+
+
+class PasswordResetToken(db.Model):
+    __tablename__ = "password_reset_token"
+    __table_args__ = (
+        CheckConstraint("expira_en > creada_en", name="chk_password_reset_token_expira_despues_creada"),
+        CheckConstraint("usado = false OR usada_en IS NOT NULL", name="chk_password_reset_token_usado_con_fecha"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(
+        db.Integer,
+        db.ForeignKey("usuario.id", onupdate="CASCADE", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    usuario = db.relationship("Usuario")
+    token_hash = db.Column(db.String(64), unique=True, nullable=False)
+    usado = db.Column(db.Boolean, nullable=False, default=False)
+    creada_en = db.Column(db.DateTime, nullable=False)
+    expira_en = db.Column(db.DateTime, nullable=False, index=True)
+    usada_en = db.Column(db.DateTime)
+    solicitada_ip = db.Column(db.String(45))
+
+    def is_available(self, now):
+        return not self.usado and self.expira_en >= now

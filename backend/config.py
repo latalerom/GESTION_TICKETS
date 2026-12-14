@@ -16,6 +16,7 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
+    TRUSTED_PROXY_IPS = os.environ.get("TRUSTED_PROXY_IPS", "")
     APP_URL = os.environ.get("APP_URL", "http://localhost:5001")
     MAIL_SERVER = os.environ.get("MAIL_SERVER")
     MAIL_PORT = int(os.environ.get("MAIL_PORT", "587"))

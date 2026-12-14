@@ -1,13 +1,30 @@
 from datetime import datetime
+import json
+
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from models import Ticket, TicketHistorial, Usuario, db
 from services.mail_service import MailService
 from services.ticket_event_broker import ticket_event_broker
 
 
+_UNSET = object()
+
+
 class TicketService:
     VALID_ESTADOS = {"pendiente", "proceso", "resuelto"}
     VALID_PRIORIDADES = {"baja", "media", "alta", "critica"}
+    PROCEDURE_PERMISSION_ERRORS = {
+        "El ticket ya esta resuelto y no puede modificarse",
+        "No tienes permisos para cambiar el estado",
+    }
+    PROCEDURE_VALUE_ERRORS = {
+        "Debes escribir como termino el caso y que solucion se dio",
+        "solucion_cierre no puede superar 2000 caracteres",
+        "Usuario invalido o inactivo",
+        "Ticket no encontrado",
+    }
     MAX_LENGTHS = {
         "titulo": 200,
         "descripcion": 4000,
@@ -44,12 +61,53 @@ class TicketService:
         if ticket is None:
             return None
 
+        if db.engine.dialect.name == "mysql":
+            return self._list_history_via_procedure(ticket.id)
+
         return (
             TicketHistorial.query
             .filter_by(ticket_id=ticket.id)
             .order_by(TicketHistorial.id.desc())
             .all()
         )
+
+    def _list_history_via_procedure(self, ticket_id):
+        result = db.session.execute(
+            text("CALL sp_obtener_historial_ticket(:ticket_id)"),
+            {"ticket_id": ticket_id},
+        )
+        try:
+            rows = result.mappings().all()
+            raw_cursor = getattr(result, "cursor", None)
+            if raw_cursor is not None and hasattr(raw_cursor, "nextset"):
+                while raw_cursor.nextset():
+                    pass
+        finally:
+            result.close()
+
+        return [_HistoryRecordAdapter(self._normalize_history_row(row)) for row in rows]
+
+    def _normalize_history_row(self, row):
+        detalle = row["detalle"]
+        if isinstance(detalle, (str, bytes)):
+            detalle = json.loads(detalle)
+
+        creado_en = row["creado_en"]
+        if hasattr(creado_en, "isoformat"):
+            creado_en = creado_en.isoformat()
+
+        return {
+            "id": row["id"],
+            "ticket_id": row["ticket_id"],
+            "usuario_id": row["usuario_id"],
+            "usuario": row["usuario"],
+            "accion": row["accion"],
+            "campo": row["campo"],
+            "valor_anterior": row["valor_anterior"],
+            "valor_nuevo": row["valor_nuevo"],
+            "detalle": detalle,
+            "creado_en": creado_en,
+        }
 
     def create(
         self,
@@ -127,7 +185,7 @@ class TicketService:
         reportado_por=None,
         area=None,
         departamento=None,
-        asignado_a_id=None,
+        asignado_a_id=_UNSET,
         solucion_cierre=None,
     ):
         if ticket.estado == "resuelto":
@@ -189,21 +247,37 @@ class TicketService:
             self.track_change(changes, "departamento", ticket.departamento, departamento)
             ticket.departamento = departamento
 
-        if asignado_a_id is not None:
+        if asignado_a_id is not _UNSET:
             if not user.is_admin():
                 raise PermissionError("Solo un administrador puede asignar responsables")
 
-            try:
-                asignado_a_id = int(asignado_a_id)
-            except (TypeError, ValueError):
-                raise ValueError("Responsable invalido")
+            if asignado_a_id is None or (isinstance(asignado_a_id, str) and not asignado_a_id.strip()):
+                self.track_change(changes, "asignado_a_id", ticket.asignado_a_id, None)
+                ticket.asignado_a_id = None
+            else:
+                if isinstance(asignado_a_id, bool):
+                    raise ValueError("Responsable invalido")
+                try:
+                    asignado_a_id = int(asignado_a_id)
+                except (TypeError, ValueError):
+                    raise ValueError("Responsable invalido")
 
-            assignee = Usuario.query.get(asignado_a_id)
-            if assignee is None or not assignee.activo:
-                raise ValueError("Responsable invalido")
+                assignee = Usuario.query.get(asignado_a_id)
+                if assignee is None or not assignee.activo or not assignee.is_admin():
+                    raise ValueError("Responsable invalido: debe ser un administrador activo")
 
-            self.track_change(changes, "asignado_a_id", ticket.asignado_a_id, assignee.id)
-            ticket.asignado_a_id = assignee.id
+                self.track_change(changes, "asignado_a_id", ticket.asignado_a_id, assignee.id)
+                ticket.asignado_a_id = assignee.id
+
+        if prioridad is not None:
+            if not user.is_admin():
+                raise PermissionError("Solo un administrador puede definir la prioridad")
+
+            if prioridad not in self.VALID_PRIORIDADES:
+                raise ValueError("Prioridad invalida")
+
+            self.track_change(changes, "prioridad", ticket.prioridad, prioridad)
+            ticket.prioridad = prioridad
 
         if estado is not None:
             if not user.is_admin():
@@ -216,41 +290,47 @@ class TicketService:
                 raise ValueError("Debes escribir como termino el caso y que solucion se dio")
 
             self.validate_lengths({"solucion_cierre": solucion_cierre})
-            self.track_change(changes, "estado", ticket.estado, estado)
-            ticket.estado = estado
-            closed_at = datetime.utcnow() if estado == "resuelto" else None
-            self.track_change(changes, "cerrado_en", ticket.cerrado_en, closed_at)
-            ticket.cerrado_en = closed_at
-            self.track_change(changes, "cerrado_por_id", ticket.cerrado_por_id, user.id if estado == "resuelto" else None)
-            ticket.cerrado_por_id = user.id if estado == "resuelto" else None
+            if estado == "resuelto" and db.engine.dialect.name == "mysql":
+                db.session.flush()
+                previous_cerrado_en = ticket.cerrado_en
+                previous_cerrado_por_id = ticket.cerrado_por_id
+                previous_solucion_cierre = ticket.solucion_cierre
+                closed_at = self._close_via_procedure(ticket.id, user.id, solucion_cierre)
+                self.track_change(changes, "estado", ticket.estado, "resuelto")
+                self.track_change(changes, "cerrado_en", previous_cerrado_en, closed_at)
+                self.track_change(changes, "cerrado_por_id", previous_cerrado_por_id, user.id)
+                self.track_change(changes, "solucion_cierre", previous_solucion_cierre, solucion_cierre)
+                db.session.expire(ticket)
+            else:
+                self.track_change(changes, "estado", ticket.estado, estado)
+                ticket.estado = estado
+                closed_at = datetime.utcnow() if estado == "resuelto" else None
+                self.track_change(changes, "cerrado_en", ticket.cerrado_en, closed_at)
+                ticket.cerrado_en = closed_at
+                self.track_change(changes, "cerrado_por_id", ticket.cerrado_por_id, user.id if estado == "resuelto" else None)
+                ticket.cerrado_por_id = user.id if estado == "resuelto" else None
 
-            if estado == "resuelto":
-                self.track_change(changes, "solucion_cierre", ticket.solucion_cierre, solucion_cierre)
-                ticket.solucion_cierre = solucion_cierre
-            elif previous_estado == "resuelto":
-                self.track_change(changes, "solucion_cierre", ticket.solucion_cierre, None)
-                ticket.solucion_cierre = None
+                if estado == "resuelto":
+                    self.track_change(changes, "solucion_cierre", ticket.solucion_cierre, solucion_cierre)
+                    ticket.solucion_cierre = solucion_cierre
+                elif previous_estado == "resuelto":
+                    self.track_change(changes, "solucion_cierre", ticket.solucion_cierre, None)
+                    ticket.solucion_cierre = None
 
-        if prioridad is not None:
-            if not user.is_admin():
-                raise PermissionError("Solo un administrador puede definir la prioridad")
-
-            if prioridad not in self.VALID_PRIORIDADES:
-                raise ValueError("Prioridad invalida")
-
-            self.track_change(changes, "prioridad", ticket.prioridad, prioridad)
-            ticket.prioridad = prioridad
-
-        for field, values in changes.items():
-            self.add_history(
-                ticket=ticket,
-                user=user,
-                action="actualizado",
-                field=field,
-                previous_value=values["previous"],
-                new_value=values["new"],
-            )
-        db.session.commit()
+        try:
+            for field, values in changes.items():
+                self.add_history(
+                    ticket=ticket,
+                    user=user,
+                    action="actualizado",
+                    field=field,
+                    previous_value=values["previous"],
+                    new_value=values["new"],
+                )
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
         action = "ticket_status_changed" if estado is not None and estado != previous_estado else "ticket_updated"
         message = self.update_message(action, user, ticket)
         payload = self.activity_payload(action=action, message=message, ticket=ticket, user=user)
@@ -260,6 +340,41 @@ class TicketService:
             self.notify_status_change(ticket, user, previous_estado)
         ticket_event_broker.publish("activity", payload)
         return ticket
+
+    def _close_via_procedure(self, ticket_id, user_id, solucion_cierre):
+        try:
+            db.session.execute(
+                text("CALL sp_cerrar_ticket(:ticket_id, :cerrado_por_id, :solucion_cierre, @p_cerrado_en)"),
+                {
+                    "ticket_id": ticket_id,
+                    "cerrado_por_id": user_id,
+                    "solucion_cierre": solucion_cierre,
+                },
+            )
+            return db.session.execute(text("SELECT @p_cerrado_en")).scalar()
+        except SQLAlchemyError as exc:
+            db.session.rollback()
+            orig = getattr(exc, "orig", None)
+            orig_args = getattr(orig, "args", ())
+            mysql_errno = orig_args[0] if orig_args and isinstance(orig_args[0], int) else None
+
+            if mysql_errno != 1644:
+                # Errores de infraestructura (conexión, deadlock, lock timeout, etc.)
+                # conservan su excepción original para responder HTTP 500.
+                raise
+
+            signal_message = (
+                str(orig_args[1])
+                if len(orig_args) > 1
+                else str(orig or exc)
+            ).strip()
+            if signal_message in self.PROCEDURE_PERMISSION_ERRORS:
+                raise PermissionError(signal_message) from exc
+            if signal_message in self.PROCEDURE_VALUE_ERRORS:
+                raise ValueError(signal_message) from exc
+
+            # Cualquier 1644 con mensaje no reconocido se considera error inesperado.
+            raise
 
     def delete(self, ticket, user=None):
         if ticket.estado == "resuelto":
@@ -361,3 +476,13 @@ class TicketService:
             max_length = self.MAX_LENGTHS[field]
             if len(value) > max_length:
                 raise ValueError(f"{field} no puede superar {max_length} caracteres")
+
+
+class _HistoryRecordAdapter:
+    """Adaptador ligero para exponer .to_dict() sobre filas de sp_obtener_historial_ticket."""
+
+    def __init__(self, payload):
+        self._payload = payload
+
+    def to_dict(self):
+        return dict(self._payload)

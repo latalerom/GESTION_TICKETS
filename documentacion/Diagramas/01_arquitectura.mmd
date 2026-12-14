@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph Client["Navegador del Usuario"]
+        UI["Interfaz Web (HTML / CSS / JS)\nlogin.html · register.html · reset-password.html · dashboard.html\napi.js · ui.js · auth.js · register.js · reset-password.js · dashboard.js"]
+    end
+
+    subgraph Docker["Docker Compose — Red ticketflow_net (172.28.0.0/24)"]
+        subgraph FE["frontend_app (nginx:1.27-alpine · 172.28.0.10)"]
+            NGX["Nginx :80 (Host :8081)\nArchivos estáticos + Proxy /api/\nproxy_buffering off (SSE)"]
+        end
+
+        subgraph BE["backend_app (python:3.10 · Flask)"]
+            FLASK["Flask :5000 (Host 127.0.0.1:5001)\nApplicationFactory (run_serialized + GET_LOCK)\nTRUSTED_PROXY_IPS=172.28.0.10"]
+            CTRL["Controladores\nAuthController · TicketController"]
+            SVC["Servicios\nAuthService · TicketService · InvitationService\nPasswordResetService · MailService · TicketEventBroker\nSchemaService · MigrationService · DatabaseSeeder"]
+            ORM["Modelos SQLAlchemy\nUsuario · Ticket · TicketHistorial\nInvitacionUsuario · PasswordResetToken"]
+            SQL["Scripts SQL (/app/sql/)\n01_optimizar_indices · 02_procedimientos · 03_triggers\n06_vistas · 07_recuperacion_contrasena (SHA-256)"]
+            SWAG["Flasgger / Swagger UI\n/docs/ · /apispec.json"]
+        end
+
+        subgraph DB["mysql_db (mysql:8.4.13)"]
+            MYSQL["MySQL 8.4.13 :3306 (Host :3307)\nEsquema: soporte_db (6 tablas, 10 índices sec. no únicos)"]
+            META["Control técnico: schema_migrations\n(version, filename, checksum, status, error_message)"]
+            SP_INT["SP integrados en backend\nsp_cerrar_ticket · sp_obtener_historial_ticket"]
+            SP_DB["SP solo en MySQL (sin consumo backend)\nsp_resumen_tickets"]
+            VW_DB["Vistas (SQL SECURITY INVOKER)\nvw_resumen_tickets · vw_historial_tickets"]
+            TRG["Triggers inmutabilidad (<=>)\ntrg_ticket_before_update_inmutable\ntrg_ticket_before_delete_inmutable"]
+            VOL[("Volumen: mysql_data")]
+        end
+
+        PMA["phpmyadmin_app (phpmyadmin:latest)\n:80 (Host :8080)"]
+    end
+
+    SMTP["Servidor SMTP Externo\n(MAIL_SERVER / MAIL_PORT)"]
+
+    UI -->|"HTTP :8081 / Fetch JSON"| NGX
+    UI <-->|"SSE /api/tickets/stream"| NGX
+    NGX -->|"proxy_pass http://backend:5000/api/"| CTRL
+    FLASK --> CTRL
+    FLASK --> SWAG
+    CTRL --> SVC
+    SVC --> ORM
+    SVC -->|"CALL sp_cerrar_ticket /\nsp_obtener_historial_ticket"| SP_INT
+    SVC -->|"Migraciones 001–005"| SQL
+    SQL -->|"DDL versionado"| META
+    ORM -->|"PyMySQL / SQLAlchemy"| MYSQL
+    MYSQL --- SP_INT
+    MYSQL --- SP_DB
+    MYSQL --- VW_DB
+    MYSQL --- TRG
+    MYSQL --- VOL
+    PMA -->|"TCP mysql:3306"| MYSQL
+    SVC -->|"SMTP TLS / SSL"| SMTP

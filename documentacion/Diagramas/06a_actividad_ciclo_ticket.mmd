@@ -1,0 +1,25 @@
+flowchart TD
+    Start((Inicio)) --> Create["Usuario crea ticket\n(estado: pendiente, prioridad: media)"]
+    Create --> Hist1["Registrar en ticket_historial (creado)\ny emitir evento SSE"]
+    Hist1 --> Review{"¿Que accion se realiza?"}
+    Review -->|"Editar datos"| Edit["Actualizar titulo, area, tipo,\ndescripcion u observacion"]
+    Edit --> Hist2["Registrar cambios en historial\ny emitir SSE ticket_updated"]
+    Hist2 --> Review
+    Review -->|"Admin cambia prioridad o asignado"| Prio["Actualizar prioridad / asignado_a_id"]
+    Prio --> Hist2
+    Review -->|"Admin cambia estado a proceso"| Proc["Estado -> proceso\nNotificar por correo y SSE"]
+    Proc --> Review
+    Review -->|"Admin cierra (resuelto)"| Sol{"¿Incluye solucion_cierre\nvalida (<= 2000)?"}
+    Sol -->|"No"| ErrSol["Error 400: solucion obligatoria"]
+    ErrSol --> Review
+    Sol -->|"Si"| FlushSP["flush() campos previos ->\nCALL sp_cerrar_ticket (FOR UPDATE)"]
+    FlushSP --> SPErr{"¿Error SQL?"}
+    SPErr -->|"1644 reconocido"| BizErr["rollback() -> 403 / 400"]
+    BizErr --> Review
+    SPErr -->|"No-1644 / inesperado"| SysErr["rollback() -> HTTP 500"]
+    SysErr --> EndErr((Fin con rollback))
+    SPErr -->|"OK"| Close["SELECT @p_cerrado_en -> expire(ticket) ->\nadd_history() -> commit() -> SSE y SMTP"]
+    Close --> Locked["Ticket bloqueado por trigger\nBEFORE UPDATE / BEFORE DELETE (<=>)"]
+    Locked --> End((Fin))
+    Review -->|"Eliminar ticket"| Del["Registrar historial (eliminado),\nborrar ticket y emitir SSE"]
+    Del --> End

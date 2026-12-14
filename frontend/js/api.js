@@ -100,4 +100,30 @@ const api = {
     deleteTicket(id) {
         return this.request(`/tickets/${id}`, { method: "DELETE" });
     },
+
+    getTicketHistory(id) {
+        return this.request(`/tickets/${id}/history`);
+    },
+
+    requestPasswordReset(email) {
+        return this.request("/password-reset/request", {
+            method: "POST",
+            body: JSON.stringify({ email }),
+        });
+    },
+
+    validatePasswordResetToken(token) {
+        return this.request(`/password-reset/${encodeURIComponent(token)}`);
+    },
+
+    confirmPasswordReset(token, password, confirmPassword) {
+        return this.request("/password-reset/confirm", {
+            method: "POST",
+            body: JSON.stringify({
+                token,
+                password,
+                confirm_password: confirmPassword,
+            }),
+        });
+    },
 };
