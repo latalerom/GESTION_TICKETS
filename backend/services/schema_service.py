@@ -199,15 +199,40 @@ class SchemaService:
                 if index_name not in existing_indexes:
                     db.session.execute(text(statement))
 
+    FOREIGN_KEY_SIGNATURES = {
+        "ticket": {
+            "fk_ticket_usuario": (("usuario_id",), "usuario", ("id",)),
+            "fk_ticket_asignado_a": (("asignado_a_id",), "usuario", ("id",)),
+            "fk_ticket_cerrado_por": (("cerrado_por_id",), "usuario", ("id",)),
+        },
+        "ticket_historial": {
+            "fk_ticket_historial_ticket": (("ticket_id",), "ticket", ("id",)),
+            "fk_ticket_historial_usuario": (("usuario_id",), "usuario", ("id",)),
+        },
+        "invitacion_usuario": {
+            "fk_invitacion_usuario_invitado_por": (("invitado_por_id",), "usuario", ("id",)),
+        },
+    }
+
     def sync_foreign_keys(self, inspector):
         for table_name, foreign_keys in self.FOREIGN_KEYS.items():
             if not inspector.has_table(table_name):
                 continue
 
-            existing_foreign_keys = {foreign_key["name"] for foreign_key in inspector.get_foreign_keys(table_name)}
+            inspected_fks = inspector.get_foreign_keys(table_name)
+            existing_foreign_keys = {foreign_key["name"] for foreign_key in inspected_fks}
+            existing_signatures = {
+                (
+                    tuple(foreign_key.get("constrained_columns") or ()),
+                    foreign_key.get("referred_table"),
+                    tuple(foreign_key.get("referred_columns") or ()),
+                )
+                for foreign_key in inspected_fks
+            }
 
             for foreign_key_name, statement in foreign_keys.items():
-                if foreign_key_name not in existing_foreign_keys:
+                signature = self.FOREIGN_KEY_SIGNATURES.get(table_name, {}).get(foreign_key_name)
+                if foreign_key_name not in existing_foreign_keys and signature not in existing_signatures:
                     db.session.execute(text(statement))
 
     def sync_check_constraints(self, inspector):
